@@ -1,0 +1,5 @@
+project:
+  type: website
+
+python:
+  path: "c:/Users/largh/Econ381/.venv/Scripts/python.exe"

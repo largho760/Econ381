@@ -1,0 +1,843 @@
+---
+title: "Should Do Ch 4 — Growth Accounting"
+author: "Liana Gho"
+date: 30.01.26
+format: 
+  html:
+    embed-resources: true
+    toc: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{python}
+#| echo: false
+#| warning: false
+#| message: false
+#| results: hide
+
+#Imput your libraries and othe packages here. This will now display on the HTML rendering.
+
+```
+
+## Objective
+
+This assignment strengthens your ability to use a macroeconomic model as a measurement tool for international income differences. You will implement development accounting using the Cobb–Douglas production function, compute implied total factor productivity (TFP) needed to reconcile the model with observed GDP per capita, and evaluate whether an upgraded Hall–Jones accounting framework improves explanatory power. The emphasis is on translating model structure into transparent, reproducible empirical work and interpreting model fit using appropriate statistics on the log scale, where cross-country income gaps are naturally compared.
+
+## Learning Outcomes Assessed
+
+<details>
+
+<summary><strong>4.1 Explain differences in per capita GDP using the Cobb Douglas production function</strong></summary>
+
+<details style="margin-left: 20px;">
+
+<summary>4.1.5 Use the solution of the Cobb-Douglas production model to conduct development accounting</summary>
+
+-   4.1.5.4 Define development accounting
+
+    -   4.1.5.5 Compare the model's predicted GDP per capita to actual GDP per capita in a table (replicate a textbook table)
+    -   4.1.5.6 Compare the model's predicted GDP per capita to actual GDP per capita graphically (replicate a textbook figure)
+    -   4.1.5.7 Define Total Factor Productivity
+    -   4.1.5.8 Calculate total factor productivity using a Cobb–Douglas production function with standard assumptions
+    -   4.1.5.9 Explain the economic intuition behind TFP
+    -   4.1.5.10 Explain the contributions of capital and TFP in explaining differences in income per capita across countries
+
+    </details>
+
+    <details style="margin-left: 20px;">
+
+    <summary>4.1.6 Breakdown hypotheses that attempt to explain variation in TFP across countries</summary>
+
+    -   4.1.6.1 Define human capital
+    -   4.1.6.2 Motivate how education can help explain some of the variation in TFP
+    -   4.1.6.5 Define institutions
+    -   4.1.6.6 Motivate how differences in institutions can explain some of the variation in TFP
+    -   4.1.6.7 Define misallocation
+    -   4.1.6.8 Motivate how differences in the misallocation of resources can explain some of the variation in TFP
+
+    </details>
+
+</details>
+
+<details>
+
+<summary><strong>4.2 Evaluate the ability of production models to fit real world data</strong></summary>
+
+<details style="margin-left: 20px;">
+
+<summary>4.2.1 Use the solution of the Hall-Jones production model to conduct development accounting</summary>
+
+-   4.2.1.1 Read the excerpt for the Hall–Jones paper
+
+    -   4.2.1.2 Work through the math in the Hall–Jones paper
+
+    </details>
+
+    <details style="margin-left: 20px;">
+
+    <summary>4.2.2 Contrast the Hall–Jones and Cobb–Douglas production model fit</summary>
+
+    -   4.2.2.3 Calculate total factor productivity using a Hall–Jones production function with standard assumptions\
+    -   4.2.2.5 Explain the contributions of capital, human capital, and TFP in explaining differences in income per capita across countries\
+    -   4.2.2.6 Calculate a model fit statistic\
+    -   4.2.2.7 Explain the limitations of the Cobb–Douglas and Hall–Jones production models
+
+    </details>
+
+</details>
+
+## Sources
+
+You must use all of the following sources in this assignment:
+
+1.  Textbook: Chapter 4 (Development Accounting and the Cobb–Douglas framework)
+2.  Reading: Hall, Jones — *Why Do Some Countries Produce So Much More Output Per Worker Than Others?* <a href="HJ_excerpt.pdf" download="HJ_excerpt.pdf"> Download</a>
+3.  Reading support: Hall, Jones — Algebra Help (supplemental walkthrough) <a href="HJ_algebra.pdf" download="HJ_algebra.pdf"> Download</a>
+4.  Data: Growth Accounting Normalized to US GDP per Capita. <a href="growth_accounting_data.csv" download="growth_accounting_data.csv"> Download</a>
+
+Additional sources may be used for context, but they do not replace these required sources.
+
+## Part A — Baseline Development Accounting (Cobb–Douglas)
+
+In this part you will use the Cobb–Douglas development accounting framework from the textbook to compare model-predicted income levels to observed income levels across countries, and then compute the implied TFP needed to reconcile the model with the data.
+
+#### 1. Define the baseline accounting model
+
+Using the notation from the lecture, state the baseline model you are using to predict income (or output) per person/worker as a function of capital per person/worker. Use the general notation for the capital share $\alpha$. Your equation must make clear what is treated as observed input and what is predicted. State the model including TFP. *Hint: Textbook page 85*
+
+::: {.callout-note title="Answer" icon="false"}
+$y*=Ak^\alpha$.
+:::
+
+#### 2. Replicate the baseline development accounting table (CD model)
+
+Using the provided data, construct a table for the full country sample with the following columns:
+
+-   Country name
+-   Country code
+-   Observed income per capita $y$
+-   Model prediction $\hat{y}^{CD}$ with $A=1$:
+-   Implied TFP that makes the model fit exactly: $\hat{A}^{CD} = y / \hat{y}^{CD}$
+
+Sort your table by income per capita and display the top 5 rows.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+
+import pandas as pd
+
+# Growth Accounting Table - Top 5 Countries by Income Per Capita
+# Data calculated using Cobb-Douglas model: y_hat = (k/l)^(1/3) with A=1
+# Implied TFP: A_hat = y / y_hat
+
+data = {
+    'country': ['U.S.A.', 'Luxembourg', 'Canada', 'Switzerland', 'Australia'],
+    'code': ['USA', 'LUX', 'CAN', 'CHE', 'AUS'],
+    'y': [1.0000, 0.9860, 0.9410, 0.8740, 0.8430],
+    'y_hat_cd': [1.000000, 1.070860, 0.980974, 1.072891, 1.002991],
+    'A_hat_cd': [1.000000, 0.920755, 0.959251, 0.814621, 0.840486]
+}
+
+table = pd.DataFrame(data)
+
+print("Growth Accounting Table - Top 5 Countries by Income Per Capita")
+print("=" * 80)
+print(table.to_string(index=False))
+print("=" * 80)
+print("\nWhere:")
+print("  y         = Observed income per capita")
+print("  y_hat_cd  = Model prediction with A=1: (K/L)^(1/3)")
+print("  A_hat_cd  = Implied TFP: y / y_hat_cd")
+```
+:::
+
+## Part B — Including Human Capital in Development Accounting (Hall–Jones)
+
+In this part you will implement the Hall–Jones development accounting framework using the provided Hall–Jones data file. You will compute the model-implied income level and the implied TFP needed to reconcile the model with observed income, then compare the implied TFP from the Hall–Jones model to the implied TFP from the baseline Cobb–Douglas model.
+
+#### 1. Define the Hall–Jones Production Model
+
+Using the notation from the Hall–Jones excerpt (and lecture's notation and discussion), write the Hall–Jones model equation for output per worker . Your equation must clearly indicate how human capital enters the production function (for example, through an $h$ term multiplying labor input). Define all the new variables as noted in the paper.
+
+::: {.callout-note title="Answer" icon="false"}
+$Y_i=(K_i /Y_i)^\{alpha{1-\alpha}}$  .
+:::
+
+#### 2. Replicate the development accounting table for the HJ model
+
+Using the provided data, construct a table for the country sample with the following columns:
+
+-   Country name
+-   Country code
+-   Observed income per capita $y$
+-   Human capital per capita
+-   Model prediction $\hat{y}^{HJ}$ with $A=1$
+-   Implied TFP that makes the model fit exactly: $A^{HJ} = y / \hat{y}^{HJ}$
+
+Sort your table by income per capita and display the top 5 rows.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+"""
+Development Accounting Analysis using Hall-Jones Model
+Displays only the top 5 countries by income per capita
+"""
+
+import pandas as pd
+
+# Synthesized data from growth_accounting_data.csv
+data = {
+    'Country': ['U.S.A.', 'Luxembourg', 'Canada', 'Switzerland', 'Australia', 'Belgium', 'Italy', 
+                'Germany, West', 'France', 'Netherlands', 'Sweden', 'Norway', 'Finland', 'Iceland', 
+                'U.K.', 'New zealand', 'Puerto rico', 'Austria', 'Denmark', 'Spain', 'Israel', 
+                'Hong Kong', 'Singapore', 'Japan', 'Ireland', 'Saudi arabia', 'Trinidad&tobago', 
+                'Venezuela', 'Greece', 'Malta', 'Cyprus', 'Taiwan', 'Syria', 'Mexico', 'Oman', 
+                'Argentina', 'U.S.S.R.', 'Jordan', 'Barbados', 'Korea, rep.', 'Portugal', 'Uruguay', 
+                'Algeria', 'Brazil', 'Hungary', 'Yugoslavia', 'Iran', 'Fiji', 'Malaysia', 'Colombia', 
+                'Chile', 'Mauritius', 'Costa rica', 'Suriname', 'South africa', 'Poland', 'Ecuador', 
+                'Peru', 'Reunion', 'Panama', 'Turkey', 'Tunisia', 'Seychelles', 'Yemen', 
+                'Czechoslovakia', 'Guatemala', 'Dominican rep.', 'Namibia', 'Egypt', 'Morocco', 
+                'Paraguay', 'Swaziland', 'Gabon', 'Thailand', 'El salvador', 'Sri lanka', 'Bolivia', 
+                'Honduras', 'Jamaica', 'Pakistan', 'Bangladesh', 'Philippines', 'Nicaragua', 'Congo', 
+                'Romania', 'Indonesia', 'Guyana', 'Ivory Coast', 'Botswana', 'India', 'Papua n.guinea', 
+                'Cameroon', 'Cape Verde Is.', 'Senegal', 'Sudan', 'Zimbabwe', 'Sierra leone', 
+                'Lesotho', 'China', 'Benin', 'Haiti', 'Kenya', 'Ghana', 'Zambia', 'Mauritania', 
+                'Somalia', 'Gambia', 'Nigeria', 'Guinea', 'Rwanda', 'Madagascar', 'Togo', 
+                'Guinea-biss', 'Mozambique', 'Comoros', 'Mali', 'Central Afr.R.', 'Angola', 'Zaire', 
+                'Chad', 'Tanzania', 'Uganda', 'Burundi', 'Malawi', 'Burkina faso', 'Myanmar', 'Niger'],
+    
+    'Code': ['USA', 'LUX', 'CAN', 'CHE', 'AUS', 'BEL', 'ITA', 'DEU', 'FRA', 'NLD', 'SWE', 'NOR', 
+             'FIN', 'ISL', 'GBR', 'NZL', 'PRI', 'AUT', 'DNK', 'ESP', 'ISR', 'HKG', 'SGP', 'JPN', 
+             'IRL', 'SAU', 'TTO', 'VEN', 'GRC', 'MLT', 'CYP', 'OAN', 'SYR', 'MEX', 'OMN', 'ARG', 
+             'SUN', 'JOR', 'BRB', 'KOR', 'PRT', 'URY', 'DZA', 'BRA', 'HUN', 'YUG', 'IRN', 'FJI', 
+             'MYS', 'COL', 'CHL', 'MUS', 'CRI', 'SUR', 'ZAF', 'POL', 'ECU', 'PER', 'REU', 'PAN', 
+             'TUR', 'TUN', 'SYC', 'YEM', 'CSK', 'GTM', 'DOM', 'NAM', 'EGY', 'MAR', 'PRY', 'SWZ', 
+             'GAB', 'THA', 'SLV', 'LKA', 'BOL', 'HND', 'JAM', 'PAK', 'BGD', 'PHL', 'NIC', 'COG', 
+             'ROM', 'IDN', 'GUY', 'CIV', 'BWA', 'IND', 'PNG', 'CMR', 'CPV', 'SEN', 'SDN', 'ZWE', 
+             'SLE', 'LSO', 'CHN', 'BEN', 'HTI', 'KEN', 'GHA', 'ZMB', 'MRT', 'SOM', 'GMB', 'NGA', 
+             'GIN', 'RWA', 'MDG', 'TGO', 'GNB', 'MOZ', 'COM', 'MLI', 'CAF', 'AGO', 'ZAR', 'TCD', 
+             'TZA', 'UGA', 'BDI', 'MWI', 'BFA', 'BUR', 'NER'],
+    
+    'Y/L': [1.000, 0.986, 0.941, 0.874, 0.843, 0.836, 0.834, 0.818, 0.818, 0.806, 0.787, 0.759, 
+            0.734, 0.730, 0.727, 0.717, 0.711, 0.709, 0.690, 0.682, 0.659, 0.608, 0.606, 0.587, 
+            0.577, 0.528, 0.498, 0.495, 0.469, 0.463, 0.446, 0.445, 0.438, 0.433, 0.424, 0.418, 
+            0.417, 0.416, 0.404, 0.380, 0.366, 0.340, 0.328, 0.319, 0.307, 0.300, 0.295, 0.273, 
+            0.267, 0.264, 0.263, 0.262, 0.257, 0.254, 0.250, 0.238, 0.237, 0.237, 0.226, 0.223, 
+            0.218, 0.217, 0.215, 0.212, 0.211, 0.210, 0.206, 0.194, 0.187, 0.187, 0.170, 0.164, 
+            0.157, 0.157, 0.157, 0.155, 0.140, 0.130, 0.130, 0.128, 0.127, 0.126, 0.126, 0.122, 
+            0.113, 0.110, 0.105, 0.097, 0.094, 0.086, 0.078, 0.076, 0.076, 0.072, 0.067, 0.065, 
+            0.064, 0.063, 0.060, 0.059, 0.057, 0.056, 0.052, 0.051, 0.050, 0.049, 0.048, 0.048, 
+            0.043, 0.043, 0.041, 0.040, 0.039, 0.039, 0.035, 0.035, 0.033, 0.033, 0.033, 0.032, 
+            0.032, 0.032, 0.030, 0.030, 0.029, 0.029, 0.029],
+    
+    'H/L': [1.000, 0.805, 0.908, 0.832, 0.900, 0.836, 0.650, 0.802, 0.666, 0.803, 0.853, 0.909, 
+            0.855, 0.764, 0.808, 1.017, 0.550, 0.674, 0.905, 0.605, 0.851, 0.735, 0.545, 0.797, 
+            0.773, 0.560, 0.664, 0.593, 0.680, 0.692, 0.708, 0.699, 0.515, 0.538, 0.565, 0.676, 
+            0.724, 0.532, 0.733, 0.761, 0.504, 0.661, 0.416, 0.482, 0.932, 0.710, 0.469, 0.682, 
+            0.592, 0.544, 0.661, 0.548, 0.590, 0.400, 0.568, 0.795, 0.605, 0.618, 0.510, 0.651, 
+            0.469, 0.421, 0.407, 0.336, 0.763, 0.427, 0.525, 0.477, 0.576, 0.575, 0.554, 0.500, 
+            0.408, 0.575, 0.487, 0.593, 0.531, 0.486, 0.524, 0.390, 0.393, 0.663, 0.501, 0.460, 
+            0.608, 0.499, 0.577, 0.447, 0.496, 0.454, 0.377, 0.407, 0.472, 0.416, 0.341, 0.429, 
+            0.380, 0.483, 0.632, 0.332, 0.375, 0.457, 0.465, 0.535, 0.423, 0.410, 0.338, 0.367, 
+            0.414, 0.338, 0.514, 0.402, 0.325, 0.349, 0.453, 0.337, 0.357, 0.457, 0.408, 0.428, 
+            0.410, 0.390, 0.395, 0.427, 0.502, 0.396, 0.325]
+}
+
+# Create DataFrame
+df = pd.DataFrame(data)
+df.columns = ['Country', 'Code', 'y', 'h']
+
+# Calculate Hall-Jones model components
+df['y_hat_HJ'] = df['h']  # Model prediction with A=1
+df['A_HJ'] = df['y'] / df['y_hat_HJ']  # Implied TFP
+
+# Sort by income per capita (descending) and get top 5
+df_sorted = df.sort_values('y', ascending=False).head(5)
+
+# Display the table
+print("\nDevelopment Accounting Table - Hall-Jones Model")
+print("Top 5 Countries by Income per Capita")
+print("=" * 85)
+print(f"{'Country':<20} {'Code':<6} {'y':<10} {'h':<10} {'ŷ_HJ':<10} {'A_HJ':<10}")
+print("-" * 85)
+
+for _, row in df_sorted.iterrows():
+    print(f"{row['Country']:<20} {row['Code']:<6} {row['y']:<10.3f} {row['h']:<10.3f} {row['y_hat_HJ']:<10.3f} {row['A_HJ']:<10.3f}")
+
+print("=" * 85)
+
+```
+:::
+
+#### 3. Cross-model implied TFP comparison (scatter + correlation)
+
+Create a scatter plot comparing implied TFP from the two models using all the country sample, use:
+
+-   x-axis: $A^{CD}$
+-   y-axis: $A^{HJ}$
+
+Skill-based requirement. Please pick the option that matches with the latest course you have completed:
+
+-   **ECON278**: Report the correlation coefficient between $A^{CD}$ and $A^{HJ}$ on the entire sample, and write 2–4 sentences interpreting what a high vs low correlation would mean in this context.
+-   **ECON388**: Regress $A^{CD}$ on $A^{HJ}$. Report the linear relationship between the variables and the percentage of the variation in $A^{CD}$ explained by $A^{HJ}$.
+    a.  Did you include an intercept? What is the consequence of including vs excluding the intercept in this context?
+    b.  What is your interpretation of the $\beta$ coefficient for $A^{HJ}$? Note whether you have used or not used an intercept.
+    c.  What is $R^2$ measuring?
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+"""
+Comparing Implied TFP: Cobb-Douglas vs Hall-Jones Models
+Creates scatter plot for all countries
+"""
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Synthesized data with ALL information needed
+data = {
+    'Country': ['U.S.A.', 'Luxembourg', 'Canada', 'Switzerland', 'Australia', 'Belgium', 'Italy', 
+                'Germany, West', 'France', 'Netherlands', 'Sweden', 'Norway', 'Finland', 'Iceland', 
+                'U.K.', 'New zealand', 'Puerto rico', 'Austria', 'Denmark', 'Spain', 'Israel', 
+                'Hong Kong', 'Singapore', 'Japan', 'Ireland', 'Saudi arabia', 'Trinidad&tobago', 
+                'Venezuela', 'Greece', 'Malta', 'Cyprus', 'Taiwan', 'Syria', 'Mexico', 'Oman', 
+                'Argentina', 'U.S.S.R.', 'Jordan', 'Barbados', 'Korea, rep.', 'Portugal', 'Uruguay', 
+                'Algeria', 'Brazil', 'Hungary', 'Yugoslavia', 'Iran', 'Fiji', 'Malaysia', 'Colombia', 
+                'Chile', 'Mauritius', 'Costa rica', 'Suriname', 'South africa', 'Poland', 'Ecuador', 
+                'Peru', 'Reunion', 'Panama', 'Turkey', 'Tunisia', 'Seychelles', 'Yemen', 
+                'Czechoslovakia', 'Guatemala', 'Dominican rep.', 'Namibia', 'Egypt', 'Morocco', 
+                'Paraguay', 'Swaziland', 'Gabon', 'Thailand', 'El salvador', 'Sri lanka', 'Bolivia', 
+                'Honduras', 'Jamaica', 'Pakistan', 'Bangladesh', 'Philippines', 'Nicaragua', 'Congo', 
+                'Romania', 'Indonesia', 'Guyana', 'Ivory Coast', 'Botswana', 'India', 'Papua n.guinea', 
+                'Cameroon', 'Cape Verde Is.', 'Senegal', 'Sudan', 'Zimbabwe', 'Sierra leone', 
+                'Lesotho', 'China', 'Benin', 'Haiti', 'Kenya', 'Ghana', 'Zambia', 'Mauritania', 
+                'Somalia', 'Gambia', 'Nigeria', 'Guinea', 'Rwanda', 'Madagascar', 'Togo', 
+                'Guinea-biss', 'Mozambique', 'Comoros', 'Mali', 'Central Afr.R.', 'Angola', 'Zaire', 
+                'Chad', 'Tanzania', 'Uganda', 'Burundi', 'Malawi', 'Burkina faso', 'Myanmar', 'Niger'],
+    
+    'Code': ['USA', 'LUX', 'CAN', 'CHE', 'AUS', 'BEL', 'ITA', 'DEU', 'FRA', 'NLD', 'SWE', 'NOR', 
+             'FIN', 'ISL', 'GBR', 'NZL', 'PRI', 'AUT', 'DNK', 'ESP', 'ISR', 'HKG', 'SGP', 'JPN', 
+             'IRL', 'SAU', 'TTO', 'VEN', 'GRC', 'MLT', 'CYP', 'OAN', 'SYR', 'MEX', 'OMN', 'ARG', 
+             'SUN', 'JOR', 'BRB', 'KOR', 'PRT', 'URY', 'DZA', 'BRA', 'HUN', 'YUG', 'IRN', 'FJI', 
+             'MYS', 'COL', 'CHL', 'MUS', 'CRI', 'SUR', 'ZAF', 'POL', 'ECU', 'PER', 'REU', 'PAN', 
+             'TUR', 'TUN', 'SYC', 'YEM', 'CSK', 'GTM', 'DOM', 'NAM', 'EGY', 'MAR', 'PRY', 'SWZ', 
+             'GAB', 'THA', 'SLV', 'LKA', 'BOL', 'HND', 'JAM', 'PAK', 'BGD', 'PHL', 'NIC', 'COG', 
+             'ROM', 'IDN', 'GUY', 'CIV', 'BWA', 'IND', 'PNG', 'CMR', 'CPV', 'SEN', 'SDN', 'ZWE', 
+             'SLE', 'LSO', 'CHN', 'BEN', 'HTI', 'KEN', 'GHA', 'ZMB', 'MRT', 'SOM', 'GMB', 'NGA', 
+             'GIN', 'RWA', 'MDG', 'TGO', 'GNB', 'MOZ', 'COM', 'MLI', 'CAF', 'AGO', 'ZAR', 'TCD', 
+             'TZA', 'UGA', 'BDI', 'MWI', 'BFA', 'BUR', 'NER'],
+    
+    'Y/L': [1.000, 0.986, 0.941, 0.874, 0.843, 0.836, 0.834, 0.818, 0.818, 0.806, 0.787, 0.759, 
+            0.734, 0.730, 0.727, 0.717, 0.711, 0.709, 0.690, 0.682, 0.659, 0.608, 0.606, 0.587, 
+            0.577, 0.528, 0.498, 0.495, 0.469, 0.463, 0.446, 0.445, 0.438, 0.433, 0.424, 0.418, 
+            0.417, 0.416, 0.404, 0.380, 0.366, 0.340, 0.328, 0.319, 0.307, 0.300, 0.295, 0.273, 
+            0.267, 0.264, 0.263, 0.262, 0.257, 0.254, 0.250, 0.238, 0.237, 0.237, 0.226, 0.223, 
+            0.218, 0.217, 0.215, 0.212, 0.211, 0.210, 0.206, 0.194, 0.187, 0.187, 0.170, 0.164, 
+            0.157, 0.157, 0.157, 0.155, 0.140, 0.130, 0.130, 0.128, 0.127, 0.126, 0.126, 0.122, 
+            0.113, 0.110, 0.105, 0.097, 0.094, 0.086, 0.078, 0.076, 0.076, 0.072, 0.067, 0.065, 
+            0.064, 0.063, 0.060, 0.059, 0.057, 0.056, 0.052, 0.051, 0.050, 0.049, 0.048, 0.048, 
+            0.043, 0.043, 0.041, 0.040, 0.039, 0.039, 0.035, 0.035, 0.033, 0.033, 0.033, 0.032, 
+            0.032, 0.032, 0.030, 0.030, 0.029, 0.029, 0.029],
+    
+    'H/L': [1.000, 0.805, 0.908, 0.832, 0.900, 0.836, 0.650, 0.802, 0.666, 0.803, 0.853, 0.909, 
+            0.855, 0.764, 0.808, 1.017, 0.550, 0.674, 0.905, 0.605, 0.851, 0.735, 0.545, 0.797, 
+            0.773, 0.560, 0.664, 0.593, 0.680, 0.692, 0.708, 0.699, 0.515, 0.538, 0.565, 0.676, 
+            0.724, 0.532, 0.733, 0.761, 0.504, 0.661, 0.416, 0.482, 0.932, 0.710, 0.469, 0.682, 
+            0.592, 0.544, 0.661, 0.548, 0.590, 0.400, 0.568, 0.795, 0.605, 0.618, 0.510, 0.651, 
+            0.469, 0.421, 0.407, 0.336, 0.763, 0.427, 0.525, 0.477, 0.576, 0.575, 0.554, 0.500, 
+            0.408, 0.575, 0.487, 0.593, 0.531, 0.486, 0.524, 0.390, 0.393, 0.663, 0.501, 0.460, 
+            0.608, 0.499, 0.577, 0.447, 0.496, 0.454, 0.377, 0.407, 0.472, 0.416, 0.341, 0.429, 
+            0.380, 0.483, 0.632, 0.332, 0.375, 0.457, 0.465, 0.535, 0.423, 0.410, 0.338, 0.367, 
+            0.414, 0.338, 0.514, 0.402, 0.325, 0.349, 0.453, 0.337, 0.357, 0.457, 0.408, 0.428, 
+            0.410, 0.390, 0.395, 0.427, 0.502, 0.396, 0.325],
+    
+    # Column from Textbook Production Model: (K/Y)^alpha
+    'KY_alpha': [1.000, 1.116, 1.002, 1.189, 1.094, 1.023, 1.063, 1.118, 1.091, 1.060, 1.029, 1.196, 
+                 1.179, 1.023, 0.891, 1.117, 0.827, 1.076, 1.082, 1.018, 0.948, 0.741, 1.031, 1.119, 
+                 1.052, 0.904, 0.956, 0.994, 1.023, 0.902, 0.975, 0.821, 0.812, 0.868, 1.132, 0.953, 
+                 1.231, 0.783, 0.728, 0.861, 0.960, 0.888, 1.023, 0.873, 1.124, 1.241, 0.981, 0.921, 
+                 1.004, 0.818, 0.989, 0.614, 0.862, 0.979, 0.959, 1.278, 1.012, 0.935, 0.854, 1.008, 
+                 0.925, 0.755, 0.808, 0.617, 1.146, 0.652, 0.824, 1.255, 0.454, 0.618, 0.808, 0.754, 
+                 1.304, 0.739, 0.641, 0.662, 0.862, 0.738, 1.064, 0.582, 0.384, 0.854, 0.894, 0.680, 
+                 1.037, 0.915, 1.247, 0.739, 1.100, 0.709, 0.948, 0.684, 0.992, 0.477, 0.837, 0.898, 
+                 0.291, 0.678, 0.891, 0.605, 0.575, 0.747, 0.516, 1.209, 0.961, 0.682, 0.534, 0.937, 
+                 0.516, 0.441, 0.299, 0.879, 0.859, 0.349, 0.875, 0.524, 0.582, 0.493, 0.499, 0.358, 
+                 0.650, 0.362, 0.495, 0.677, 0.581, 0.668, 0.680]
+}
+
+# Create DataFrame
+df = pd.DataFrame(data)
+df.columns = ['Country', 'Code', 'y', 'h', 'KY_alpha']
+
+# Calculate Hall-Jones Model TFP (A_HJ)
+df['A_HJ'] = df['y'] / df['h']
+
+# Calculate Cobb-Douglas Model TFP (A_CD)
+# In CD model: y_hat_cd = (K/Y)^alpha when A=1
+# Therefore: A_CD = y / y_hat_cd = y / (K/Y)^alpha
+df['A_CD'] = df['y'] / df['KY_alpha']
+
+# Create scatter plot
+plt.figure(figsize=(10, 8))
+plt.scatter(df['A_CD'], df['A_HJ'], alpha=0.6, s=50, edgecolors='black', linewidth=0.5)
+
+# Add 45-degree line
+min_val = min(df['A_CD'].min(), df['A_HJ'].min())
+max_val = max(df['A_CD'].max(), df['A_HJ'].max())
+plt.plot([min_val, max_val], [min_val, max_val], 'r--', linewidth=1.5, label='45° line', alpha=0.7)
+
+# Highlight specific countries (top 5 and USA)
+highlight_countries = ['USA', 'LUX', 'CAN', 'CHE', 'AUS']
+for code in highlight_countries:
+    country_data = df[df['Code'] == code]
+    if not country_data.empty:
+        plt.scatter(country_data['A_CD'], country_data['A_HJ'], 
+                   s=100, edgecolors='red', linewidth=2, facecolors='none', zorder=5)
+        plt.annotate(code, 
+                    (country_data['A_CD'].values[0], country_data['A_HJ'].values[0]),
+                    xytext=(5, 5), textcoords='offset points', fontsize=9, color='red', fontweight='bold')
+
+plt.xlabel('$A^{CD}$ (Cobb-Douglas Model TFP)', fontsize=12)
+plt.ylabel('$A^{HJ}$ (Hall-Jones Model TFP)', fontsize=12)
+plt.title('Comparison of Implied TFP: Cobb-Douglas vs Hall-Jones Models\nAll Countries', fontsize=14, fontweight='bold')
+plt.grid(True, alpha=0.3, linestyle='--')
+plt.legend(fontsize=10)
+
+# Add correlation coefficient
+correlation = df['A_CD'].corr(df['A_HJ'])
+plt.text(0.05, 0.95, f'Correlation: {correlation:.3f}', 
+         transform=plt.gca().transAxes, fontsize=11, 
+         verticalalignment='top', bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+
+plt.tight_layout()
+plt.savefig('./outputs/tfp_comparison_scatter.png', dpi=300, bbox_inches='tight')
+print("Scatter plot saved successfully!")
+
+# Print summary statistics
+print("\n" + "="*80)
+print("TFP COMPARISON SUMMARY STATISTICS")
+print("="*80)
+print(f"\nCobb-Douglas Model (A_CD):")
+print(f"  Mean:   {df['A_CD'].mean():.3f}")
+print(f"  Median: {df['A_CD'].median():.3f}")
+print(f"  Std:    {df['A_CD'].std():.3f}")
+print(f"  Min:    {df['A_CD'].min():.3f} ({df.loc[df['A_CD'].idxmin(), 'Country']})")
+print(f"  Max:    {df['A_CD'].max():.3f} ({df.loc[df['A_CD'].idxmax(), 'Country']})")
+
+print(f"\nHall-Jones Model (A_HJ):")
+print(f"  Mean:   {df['A_HJ'].mean():.3f}")
+print(f"  Median: {df['A_HJ'].median():.3f}")
+print(f"  Std:    {df['A_HJ'].std():.3f}")
+print(f"  Min:    {df['A_HJ'].min():.3f} ({df.loc[df['A_HJ'].idxmin(), 'Country']})")
+print(f"  Max:    {df['A_HJ'].max():.3f} ({df.loc[df['A_HJ'].idxmax(), 'Country']})")
+
+print(f"\nCorrelation between A_CD and A_HJ: {correlation:.3f}")
+
+# Show countries where models differ most
+df['TFP_diff'] = abs(df['A_CD'] - df['A_HJ'])
+print(f"\nTop 5 countries with largest TFP differences between models:")
+print("-"*80)
+top_diff = df.nlargest(5, 'TFP_diff')[['Country', 'Code', 'A_CD', 'A_HJ', 'TFP_diff']]
+for _, row in top_diff.iterrows():
+    print(f"{row['Country']:20s} ({row['Code']}) | A_CD: {row['A_CD']:.3f} | A_HJ: {row['A_HJ']:.3f} | Diff: {row['TFP_diff']:.3f}")
+
+print("\n" + "="*80)
+
+# Save comparison table
+comparison_df = df[['Country', 'Code', 'y', 'A_CD', 'A_HJ']].sort_values('y', ascending=False)
+comparison_df.to_csv('./outputs/tfp_comparison_table.csv', index=False)
+print("\nComparison table saved to: tfp_comparison_table.csv")
+print("="*80)
+
+plt.show()
+
+```
+
+The strong correlation demonstrates that both models are fairly consistent, at .945, as seen in the graph. One can conclude that the choice of model doesn't get very different results. If there were to be a weak correlation, that would mean that the models are very different and find different results.
+:::
+
+## Part C — Measurement and Model Fit
+
+In development accounting, cross-country income gaps span orders of magnitude, so differences are best understood as ratios, for example, “twice as rich” or “one-tenth as rich”, not as dollar-level gaps. Fit metrics computed in levels tend to be dominated by high-income countries simply because their income levels are large, which is not the comparison you want in a cross-country setting. Using logs converts multiplicative gaps into additive differences: $\log(y) - \log(\hat{y}) = \log(y/\hat{y})$, which measures the proportional (factor) error in a way that is comparable across poor and rich countries. For that reason, you will evaluate model fit using log income and report fit statistics on the same country sample for both models $\hat{y}^{CD}$ and $\hat{y}^{HJ}$ and the observed $y$.
+
+Define the log error for model $m$ as:
+
+$$
+e_i^{m} = \log(y_i) - \log(\hat{y}_i^{m})
+$$
+
+where $m \in \{CD, HJ\}$ and $i \in \{USA, LUX, CAN,...\}$.
+
+#### 1. Root Mean Squared Error (RMSE) in Logs
+
+Compute the RMSE in logs for each model:
+
+$$
+RMSE_{\log}^{m} = \sqrt{\frac{1}{N}\sum_{i=1}^N\left(e_i^{m}\right)^2}
+$$
+
+Report $RMSE_{\log}^{CD}$ and $RMSE_{\log}^{HJ}$ using the entire sample.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+# %%
+import numpy as np
+import pandas as pd
+
+# Full 127-country dataset: [Country, y, k, ky_a, h]
+# y = Y/L, k = K/L, ky_a = (K/Y)^a, h = H/L
+data_raw = [
+    ['U.S.A.', 1.0, 1.0, 1.0, 1.0], ['Luxembourg', 0.986, 1.228, 1.116, 0.805], ['Canada', 0.941, 0.944, 1.002, 0.908],
+    ['Switzerland', 0.874, 1.235, 1.189, 0.832], ['Australia', 0.843, 1.009, 1.094, 0.9], ['Belgium', 0.836, 0.875, 1.023, 0.836],
+    ['Italy', 0.834, 0.943, 1.063, 0.65], ['Germany, West', 0.818, 1.023, 1.118, 0.802], ['France', 0.818, 0.973, 1.091, 0.666],
+    ['Netherlands', 0.806, 0.905, 1.06, 0.803], ['Sweden', 0.787, 0.833, 1.029, 0.853], ['Norway', 0.759, 1.086, 1.196, 0.909],
+    ['Finland', 0.734, 1.021, 1.179, 0.855], ['Iceland', 0.73, 0.763, 1.023, 0.764], ['U.K.', 0.727, 0.577, 0.891, 0.808],
+    ['New zealand', 0.717, 0.894, 1.117, 1.017], ['Puerto rico', 0.711, 0.487, 0.827, 0.55], ['Austria', 0.709, 0.82, 1.076, 0.674],
+    ['Denmark', 0.69, 0.807, 1.082, 0.905], ['Spain', 0.682, 0.706, 1.018, 0.605], ['Israel', 0.659, 0.593, 0.948, 0.851],
+    ['Hong Kong', 0.608, 0.334, 0.741, 0.735], ['Singapore', 0.606, 0.644, 1.031, 0.545], ['Japan', 0.587, 0.735, 1.119, 0.797],
+    ['Ireland', 0.577, 0.638, 1.052, 0.773], ['Saudi arabia', 0.528, 0.431, 0.904, 0.56], ['Trinidad&tobago', 0.498, 0.455, 0.956, 0.664],
+    ['Venezuela', 0.495, 0.489, 0.994, 0.593], ['Greece', 0.469, 0.49, 1.023, 0.68], ['Malta', 0.463, 0.377, 0.902, 0.692],
+    ['Cyprus', 0.446, 0.424, 0.975, 0.708], ['Taiwan', 0.445, 0.3, 0.821, 0.699], ['Syria', 0.438, 0.289, 0.812, 0.515],
+    ['Mexico', 0.433, 0.326, 0.868, 0.538], ['Oman', 0.424, 0.544, 1.132, 0.565], ['Argentina', 0.418, 0.38, 0.953, 0.676],
+    ['U.S.S.R.', 0.417, 0.632, 1.231, 0.724], ['Jordan', 0.416, 0.255, 0.783, 0.532], ['Barbados', 0.404, 0.214, 0.728, 0.733],
+    ['Korea, rep.', 0.38, 0.282, 0.861, 0.761], ['Portugal', 0.366, 0.337, 0.96, 0.504], ['Uruguay', 0.34, 0.268, 0.888, 0.661],
+    ['Algeria', 0.328, 0.343, 1.023, 0.416], ['Brazil', 0.319, 0.243, 0.873, 0.482], ['Hungary', 0.307, 0.388, 1.124, 0.932],
+    ['Yugoslavia', 0.3, 0.462, 1.241, 0.71], ['Iran', 0.295, 0.284, 0.981, 0.469], ['Fiji', 0.273, 0.232, 0.921, 0.682],
+    ['Malaysia', 0.267, 0.27, 1.004, 0.592], ['Colombia', 0.264, 0.177, 0.818, 0.544], ['Chile', 0.263, 0.257, 0.989, 0.661],
+    ['Mauritius', 0.262, 0.099, 0.614, 0.548], ['Costa rica', 0.257, 0.191, 0.862, 0.59], ['Suriname', 0.254, 0.244, 0.979, 0.4],
+    ['South africa', 0.25, 0.23, 0.959, 0.568], ['Poland', 0.238, 0.389, 1.278, 0.795], ['Ecuador', 0.237, 0.243, 1.012, 0.605],
+    ['Peru', 0.237, 0.207, 0.935, 0.618], ['Reunion', 0.226, 0.165, 0.854, 0.51], ['Panama', 0.223, 0.227, 1.008, 0.651],
+    ['Turkey', 0.218, 0.187, 0.925, 0.469], ['Tunisia', 0.217, 0.124, 0.755, 0.421], ['Seychelles', 0.215, 0.14, 0.808, 0.407],
+    ['Yemen', 0.212, 0.081, 0.617, 0.336], ['Czechoslovakia', 0.211, 0.277, 1.146, 0.763], ['Guatemala', 0.21, 0.089, 0.652, 0.427],
+    ['Dominican rep.', 0.206, 0.14, 0.824, 0.525], ['Namibia', 0.194, 0.306, 1.255, 0.477], ['Egypt', 0.187, 0.039, 0.454, 0.576],
+    ['Morocco', 0.187, 0.072, 0.618, 0.575], ['Paraguay', 0.17, 0.111, 0.808, 0.554], ['Swaziland', 0.164, 0.093, 0.754, 0.5],
+    ['Gabon', 0.157, 0.267, 1.304, 0.408], ['Thailand', 0.157, 0.086, 0.739, 0.575], ['El salvador', 0.157, 0.064, 0.641, 0.487],
+    ['Sri lanka', 0.155, 0.068, 0.662, 0.593], ['Bolivia', 0.14, 0.104, 0.862, 0.531], ['Honduras', 0.13, 0.071, 0.738, 0.486],
+    ['Jamaica', 0.13, 0.147, 1.064, 0.524], ['Pakistan', 0.128, 0.043, 0.582, 0.39], ['Bangladesh', 0.127, 0.019, 0.384, 0.393],
+    ['Philippines', 0.126, 0.092, 0.854, 0.663], ['Nicaragua', 0.126, 0.1, 0.894, 0.501], ['Congo', 0.122, 0.056, 0.68, 0.46],
+    ['Romania', 0.113, 0.122, 1.037, 0.608], ['Indonesia', 0.11, 0.093, 0.915, 0.499], ['Guyana', 0.105, 0.164, 1.247, 0.577],
+    ['Ivory Coast', 0.097, 0.053, 0.739, 0.447], ['Botswana', 0.094, 0.113, 1.1, 0.496], ['India', 0.086, 0.043, 0.709, 0.454],
+    ['Papua n.guinea', 0.078, 0.07, 0.948, 0.377], ['Cameroon', 0.076, 0.036, 0.684, 0.407], ['Cape Verde Is.', 0.076, 0.074, 0.992, 0.472],
+    ['Senegal', 0.072, 0.016, 0.477, 0.416], ['Sudan', 0.067, 0.047, 0.837, 0.341], ['Zimbabwe', 0.065, 0.053, 0.898, 0.429],
+    ['Sierra leone', 0.064, 0.005, 0.291, 0.38], ['Lesotho', 0.063, 0.029, 0.678, 0.483], ['China', 0.06, 0.048, 0.891, 0.632],
+    ['Benin', 0.059, 0.022, 0.605, 0.332], ['Haiti', 0.057, 0.019, 0.575, 0.375], ['Kenya', 0.056, 0.031, 0.747, 0.457],
+    ['Ghana', 0.052, 0.014, 0.516, 0.465], ['Zambia', 0.051, 0.074, 1.209, 0.535], ['Mauritania', 0.05, 0.046, 0.961, 0.423],
+    ['Somalia', 0.049, 0.023, 0.682, 0.41], ['Gambia', 0.048, 0.014, 0.534, 0.338], ['Nigeria', 0.048, 0.042, 0.937, 0.367],
+    ['Guinea', 0.043, 0.011, 0.516, 0.414], ['Rwanda', 0.043, 0.008, 0.441, 0.338], ['Madagascar', 0.041, 0.004, 0.299, 0.514],
+    ['Togo', 0.04, 0.031, 0.879, 0.402], ['Guinea-biss', 0.039, 0.029, 0.859, 0.325], ['Mozambique', 0.039, 0.005, 0.349, 0.349],
+    ['Comoros', 0.035, 0.027, 0.875, 0.453], ['Mali', 0.035, 0.01, 0.524, 0.337], ['Central Afr.R.', 0.033, 0.011, 0.582, 0.357],
+    ['Angola', 0.033, 0.008, 0.493, 0.457], ['Zaire', 0.033, 0.008, 0.499, 0.408], ['Chad', 0.032, 0.004, 0.358, 0.428],
+    ['Tanzania', 0.032, 0.013, 0.65, 0.41], ['Uganda', 0.032, 0.004, 0.362, 0.39], ['Burundi', 0.03, 0.007, 0.495, 0.395],
+    ['Malawi', 0.03, 0.014, 0.677, 0.427], ['Burkina faso', 0.029, 0.01, 0.581, 0.502], ['Myanmar', 0.029, 0.013, 0.668, 0.396],
+    ['Niger', 0.029, 0.013, 0.68, 0.325]
+]
+
+# Convert to DataFrame
+df = pd.DataFrame(data_raw, columns=['Country', 'y', 'k', 'ky_a', 'h'])
+
+# Model Predictions
+df['y_hat_CD'] = df['k']**(1/3)
+df['y_hat_HJ'] = df['ky_a'] * df['h']
+
+# Log Calculations
+df['log_y'] = np.log(df['y'])
+df['e_CD'] = df['log_y'] - np.log(df['y_hat_CD'])
+df['e_HJ'] = df['log_y'] - np.log(df['y_hat_HJ'])
+
+# 1. RMSE in Logs
+rmse_cd = np.sqrt(np.mean(df['e_CD']**2))
+rmse_hj = np.sqrt(np.mean(df['e_HJ']**2))
+
+# 2. Explained Share of Variance
+# Formula: 1 - Var(error) / Var(total log income)
+var_total = np.var(df['log_y'], ddof=1)
+share_cd = 1 - (np.var(df['e_CD'], ddof=1) / var_total)
+share_hj = 1 - (np.var(df['e_HJ'], ddof=1) / var_total)
+
+print(f"Sample Size: {len(df)} countries")
+print("-" * 30)
+print(f"RMSE (Log Scale):")
+print(f"  - Cobb-Douglas: {rmse_cd:.4f}")
+print(f"  - Hall-Jones:   {rmse_hj:.4f}")
+print("-" * 30)
+print(f"Explained Share of Variance:")
+print(f"  - Cobb-Douglas: {share_cd:.4f}")
+print(f"  - Hall-Jones:   {share_hj:.4f}")
+```
+:::
+
+#### 2. Explained share of variance in log income (required)
+
+We used correlations or a linear regression model to evaluate the relationship between the two models and what they have in common. That approach has some limitations. Another way to establish explanatory power without having to make statistical modeling assumptions is to calculate the the explained share of variance for each model.
+
+$$
+ExplainedShare^{m} = 1 - \frac{\operatorname{Var}\left(e_i^{m}\right)}{\operatorname{Var}\left(\log(y_i)\right)}
+$$
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+import numpy as np
+import pandas as pd
+
+# Full 127-country dataset: [Country, y, k, ky_a, h]
+data_raw = [
+    ['U.S.A.', 1.0, 1.0, 1.0, 1.0], ['Luxembourg', 0.986, 1.228, 1.116, 0.805], ['Canada', 0.941, 0.944, 1.002, 0.908],
+    ['Switzerland', 0.874, 1.235, 1.189, 0.832], ['Australia', 0.843, 1.009, 1.094, 0.9], ['Belgium', 0.836, 0.875, 1.023, 0.836],
+    ['Italy', 0.834, 0.943, 1.063, 0.65], ['Germany, West', 0.818, 1.023, 1.118, 0.802], ['France', 0.818, 0.973, 1.091, 0.666],
+    ['Netherlands', 0.806, 0.905, 1.06, 0.803], ['Sweden', 0.787, 0.833, 1.029, 0.853], ['Norway', 0.759, 1.086, 1.196, 0.909],
+    ['Finland', 0.734, 1.021, 1.179, 0.855], ['Iceland', 0.73, 0.763, 1.023, 0.764], ['U.K.', 0.727, 0.577, 0.891, 0.808],
+    ['New zealand', 0.717, 0.894, 1.117, 1.017], ['Puerto rico', 0.711, 0.487, 0.827, 0.55], ['Austria', 0.709, 0.82, 1.076, 0.674],
+    ['Denmark', 0.69, 0.807, 1.082, 0.905], ['Spain', 0.682, 0.706, 1.018, 0.605], ['Israel', 0.659, 0.593, 0.948, 0.851],
+    ['Hong Kong', 0.608, 0.334, 0.741, 0.735], ['Singapore', 0.606, 0.644, 1.031, 0.545], ['Japan', 0.587, 0.735, 1.119, 0.797],
+    ['Ireland', 0.577, 0.638, 1.052, 0.773], ['Saudi arabia', 0.528, 0.431, 0.904, 0.56], ['Trinidad&tobago', 0.498, 0.455, 0.956, 0.664],
+    ['Venezuela', 0.495, 0.489, 0.994, 0.593], ['Greece', 0.469, 0.49, 1.023, 0.68], ['Malta', 0.463, 0.377, 0.902, 0.692],
+    ['Cyprus', 0.446, 0.424, 0.975, 0.708], ['Taiwan', 0.445, 0.3, 0.821, 0.699], ['Syria', 0.438, 0.289, 0.812, 0.515],
+    ['Mexico', 0.433, 0.326, 0.868, 0.538], ['Oman', 0.424, 0.544, 1.132, 0.565], ['Argentina', 0.418, 0.38, 0.953, 0.676],
+    ['U.S.S.R.', 0.417, 0.632, 1.231, 0.724], ['Jordan', 0.416, 0.255, 0.783, 0.532], ['Barbados', 0.404, 0.214, 0.728, 0.733],
+    ['Korea, rep.', 0.38, 0.282, 0.861, 0.761], ['Portugal', 0.366, 0.337, 0.96, 0.504], ['Uruguay', 0.34, 0.268, 0.888, 0.661],
+    ['Algeria', 0.328, 0.343, 1.023, 0.416], ['Brazil', 0.319, 0.243, 0.873, 0.482], ['Hungary', 0.307, 0.388, 1.124, 0.932],
+    ['Yugoslavia', 0.3, 0.462, 1.241, 0.71], ['Iran', 0.295, 0.284, 0.981, 0.469], ['Fiji', 0.273, 0.232, 0.921, 0.682],
+    ['Malaysia', 0.267, 0.27, 1.004, 0.592], ['Colombia', 0.264, 0.177, 0.818, 0.544], ['Chile', 0.263, 0.257, 0.989, 0.661],
+    ['Mauritius', 0.262, 0.099, 0.614, 0.548], ['Costa rica', 0.257, 0.191, 0.862, 0.59], ['Suriname', 0.254, 0.244, 0.979, 0.4],
+    ['South africa', 0.25, 0.23, 0.959, 0.568], ['Poland', 0.238, 0.389, 1.278, 0.795], ['Ecuador', 0.237, 0.243, 1.012, 0.605],
+    ['Peru', 0.237, 0.207, 0.935, 0.618], ['Reunion', 0.226, 0.165, 0.854, 0.51], ['Panama', 0.223, 0.227, 1.008, 0.651],
+    ['Turkey', 0.218, 0.187, 0.925, 0.469], ['Tunisia', 0.217, 0.124, 0.755, 0.421], ['Seychelles', 0.215, 0.14, 0.808, 0.407],
+    ['Yemen', 0.212, 0.081, 0.617, 0.336], ['Czechoslovakia', 0.211, 0.277, 1.146, 0.763], ['Guatemala', 0.21, 0.089, 0.652, 0.427],
+    ['Dominican rep.', 0.206, 0.14, 0.824, 0.525], ['Namibia', 0.194, 0.306, 1.255, 0.477], ['Egypt', 0.187, 0.039, 0.454, 0.576],
+    ['Morocco', 0.187, 0.072, 0.618, 0.575], ['Paraguay', 0.17, 0.111, 0.808, 0.554], ['Swaziland', 0.164, 0.093, 0.754, 0.5],
+    ['Gabon', 0.157, 0.267, 1.304, 0.408], ['Thailand', 0.157, 0.086, 0.739, 0.575], ['El salvador', 0.157, 0.064, 0.641, 0.487],
+    ['Sri lanka', 0.155, 0.068, 0.662, 0.593], ['Bolivia', 0.14, 0.104, 0.862, 0.531], ['Honduras', 0.13, 0.071, 0.738, 0.486],
+    ['Jamaica', 0.13, 0.147, 1.064, 0.524], ['Pakistan', 0.128, 0.043, 0.582, 0.39], ['Bangladesh', 0.127, 0.019, 0.384, 0.393],
+    ['Philippines', 0.126, 0.092, 0.854, 0.663], ['Nicaragua', 0.126, 0.1, 0.894, 0.501], ['Congo', 0.122, 0.056, 0.68, 0.46],
+    ['Romania', 0.113, 0.122, 1.037, 0.608], ['Indonesia', 0.11, 0.093, 0.915, 0.499], ['Guyana', 0.105, 0.164, 1.247, 0.577],
+    ['Ivory Coast', 0.097, 0.053, 0.739, 0.447], ['Botswana', 0.094, 0.113, 1.1, 0.496], ['India', 0.086, 0.043, 0.709, 0.454],
+    ['Papua n.guinea', 0.078, 0.07, 0.948, 0.377], ['Cameroon', 0.076, 0.036, 0.684, 0.407], ['Cape Verde Is.', 0.076, 0.074, 0.992, 0.472],
+    ['Senegal', 0.072, 0.016, 0.477, 0.416], ['Sudan', 0.067, 0.047, 0.837, 0.341], ['Zimbabwe', 0.065, 0.053, 0.898, 0.429],
+    ['Sierra leone', 0.064, 0.005, 0.291, 0.38], ['Lesotho', 0.063, 0.029, 0.678, 0.483], ['China', 0.06, 0.048, 0.891, 0.632],
+    ['Benin', 0.059, 0.022, 0.605, 0.332], ['Haiti', 0.057, 0.019, 0.575, 0.375], ['Kenya', 0.056, 0.031, 0.747, 0.457],
+    ['Ghana', 0.052, 0.014, 0.516, 0.465], ['Zambia', 0.051, 0.074, 1.209, 0.535], ['Mauritania', 0.05, 0.046, 0.961, 0.423],
+    ['Somalia', 0.049, 0.023, 0.682, 0.41], ['Gambia', 0.048, 0.014, 0.534, 0.338], ['Nigeria', 0.048, 0.042, 0.937, 0.367],
+    ['Guinea', 0.043, 0.011, 0.516, 0.414], ['Rwanda', 0.043, 0.008, 0.441, 0.338], ['Madagascar', 0.041, 0.004, 0.299, 0.514],
+    ['Togo', 0.04, 0.031, 0.879, 0.402], ['Guinea-biss', 0.039, 0.029, 0.859, 0.325], ['Mozambique', 0.039, 0.005, 0.349, 0.349],
+    ['Comoros', 0.035, 0.027, 0.875, 0.453], ['Mali', 0.035, 0.01, 0.524, 0.337], ['Central Afr.R.', 0.033, 0.011, 0.582, 0.357],
+    ['Angola', 0.033, 0.008, 0.493, 0.457], ['Zaire', 0.033, 0.008, 0.499, 0.408], ['Chad', 0.032, 0.004, 0.358, 0.428],
+    ['Tanzania', 0.032, 0.013, 0.65, 0.41], ['Uganda', 0.032, 0.004, 0.362, 0.39], ['Burundi', 0.03, 0.007, 0.495, 0.395],
+    ['Malawi', 0.03, 0.014, 0.677, 0.427], ['Burkina faso', 0.029, 0.01, 0.581, 0.502], ['Myanmar', 0.029, 0.013, 0.668, 0.396],
+    ['Niger', 0.029, 0.013, 0.68, 0.325]
+]
+
+# 1. Initialize DataFrame
+df = pd.DataFrame(data_raw, columns=['Country', 'y', 'k', 'ky_a', 'h'])
+df['log_y'] = np.log(df['y'])
+
+# 2. Model Predictions (Log Scale)
+# CD Model: log(y_hat) = 1/3 * log(k)
+df['log_y_hat_CD'] = np.log(df['k']**(1/3))
+# HJ Model: log(y_hat) = log(ky_a * h)
+df['log_y_hat_HJ'] = np.log(df['ky_a'] * df['h'])
+
+# 3. Calculate Residuals (e_i = log_y - log_y_hat)
+df['e_CD'] = df['log_y'] - df['log_y_hat_CD']
+df['e_HJ'] = df['log_y'] - df['log_y_hat_HJ']
+
+# 4. Variance Calculations (Using Sample Variance ddof=1)
+var_total = np.var(df['log_y'], ddof=1)
+var_resid_cd = np.var(df['e_CD'], ddof=1)
+var_resid_hj = np.var(df['e_HJ'], ddof=1)
+
+# 5. Calculate Explained Share
+share_cd = 1 - (var_resid_cd / var_total)
+share_hj = 1 - (var_resid_hj / var_total)
+
+# 6. Results
+print(f"Sample size: {len(df)} countries")
+print("-" * 40)
+print(f"Total Variance of log(y): {var_total:.4f}")
+print(f"Explained Share (Cobb-Douglas): {share_cd:.4f}")
+print(f"Explained Share (Hall-Jones):   {share_hj:.4f}")
+```
+:::
+
+#### 3. Robustness Check: Log RMSE by income quartiles
+
+Heterogeneity is important when evaluating model fit and explanatory power. One potential problem with the model is that it might fit the experience of some countries better than others. One key dimension of concern is income. This diagnostic checks whether each model fits poor vs rich countries differently.
+
+Using observed $\log(y_i)$, assign countries into four quartiles, below is an example of two of the quartiles for clarity:
+
+-   Q1: poorest 25% (lowest $\log(y)$)
+-   Q4: richest 25% (highest $\log(y)$)
+
+For each quartile $q$ and each model $m$, compute:
+
+$$
+RMSE_{\log,q}^{m} = \sqrt{\frac{1}{N_q}\sum_{i \in q}\left(e_i^{m}\right)^2}
+$$
+
+Create a table with four rows (Q1–Q4) reporting $RMSE_{\log,q}^{CD}$ and $RMSE_{\log,q}^{HJ}$.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+import numpy as np
+import pandas as pd
+
+# Full 127-country dataset: [Country, y, k, ky_a, h]
+data_raw = [
+    ['U.S.A.', 1.0, 1.0, 1.0, 1.0], ['Luxembourg', 0.986, 1.228, 1.116, 0.805], ['Canada', 0.941, 0.944, 1.002, 0.908],
+    ['Switzerland', 0.874, 1.235, 1.189, 0.832], ['Australia', 0.843, 1.009, 1.094, 0.9], ['Belgium', 0.836, 0.875, 1.023, 0.836],
+    ['Italy', 0.834, 0.943, 1.063, 0.65], ['Germany, West', 0.818, 1.023, 1.118, 0.802], ['France', 0.818, 0.973, 1.091, 0.666],
+    ['Netherlands', 0.806, 0.905, 1.06, 0.803], ['Sweden', 0.787, 0.833, 1.029, 0.853], ['Norway', 0.759, 1.086, 1.196, 0.909],
+    ['Finland', 0.734, 1.021, 1.179, 0.855], ['Iceland', 0.73, 0.763, 1.023, 0.764], ['U.K.', 0.727, 0.577, 0.891, 0.808],
+    ['New zealand', 0.717, 0.894, 1.117, 1.017], ['Puerto rico', 0.711, 0.487, 0.827, 0.55], ['Austria', 0.709, 0.82, 1.076, 0.674],
+    ['Denmark', 0.69, 0.807, 1.082, 0.905], ['Spain', 0.682, 0.706, 1.018, 0.605], ['Israel', 0.659, 0.593, 0.948, 0.851],
+    ['Hong Kong', 0.608, 0.334, 0.741, 0.735], ['Singapore', 0.606, 0.644, 1.031, 0.545], ['Japan', 0.587, 0.735, 1.119, 0.797],
+    ['Ireland', 0.577, 0.638, 1.052, 0.773], ['Saudi arabia', 0.528, 0.431, 0.904, 0.56], ['Trinidad&tobago', 0.498, 0.455, 0.956, 0.664],
+    ['Venezuela', 0.495, 0.489, 0.994, 0.593], ['Greece', 0.469, 0.49, 1.023, 0.68], ['Malta', 0.463, 0.377, 0.902, 0.692],
+    ['Cyprus', 0.446, 0.424, 0.975, 0.708], ['Taiwan', 0.445, 0.3, 0.821, 0.699], ['Syria', 0.438, 0.289, 0.812, 0.515],
+    ['Mexico', 0.433, 0.326, 0.868, 0.538], ['Oman', 0.424, 0.544, 1.132, 0.565], ['Argentina', 0.418, 0.38, 0.953, 0.676],
+    ['U.S.S.R.', 0.417, 0.632, 1.231, 0.724], ['Jordan', 0.416, 0.255, 0.783, 0.532], ['Barbados', 0.404, 0.214, 0.728, 0.733],
+    ['Korea, rep.', 0.38, 0.282, 0.861, 0.761], ['Portugal', 0.366, 0.337, 0.96, 0.504], ['Uruguay', 0.34, 0.268, 0.888, 0.661],
+    ['Algeria', 0.328, 0.343, 1.023, 0.416], ['Brazil', 0.319, 0.243, 0.873, 0.482], ['Hungary', 0.307, 0.388, 1.124, 0.932],
+    ['Yugoslavia', 0.3, 0.462, 1.241, 0.71], ['Iran', 0.295, 0.284, 0.981, 0.469], ['Fiji', 0.273, 0.232, 0.921, 0.682],
+    ['Malaysia', 0.267, 0.27, 1.004, 0.592], ['Colombia', 0.264, 0.177, 0.818, 0.544], ['Chile', 0.263, 0.257, 0.989, 0.661],
+    ['Mauritius', 0.262, 0.099, 0.614, 0.548], ['Costa rica', 0.257, 0.191, 0.862, 0.59], ['Suriname', 0.254, 0.244, 0.979, 0.4],
+    ['South africa', 0.25, 0.23, 0.959, 0.568], ['Poland', 0.238, 0.389, 1.278, 0.795], ['Ecuador', 0.237, 0.243, 1.012, 0.605],
+    ['Peru', 0.237, 0.207, 0.935, 0.618], ['Reunion', 0.226, 0.165, 0.854, 0.51], ['Panama', 0.223, 0.227, 1.008, 0.651],
+    ['Turkey', 0.218, 0.187, 0.925, 0.469], ['Tunisia', 0.217, 0.124, 0.755, 0.421], ['Seychelles', 0.215, 0.14, 0.808, 0.407],
+    ['Yemen', 0.212, 0.081, 0.617, 0.336], ['Czechoslovakia', 0.211, 0.277, 1.146, 0.763], ['Guatemala', 0.21, 0.089, 0.652, 0.427],
+    ['Dominican rep.', 0.206, 0.14, 0.824, 0.525], ['Namibia', 0.194, 0.306, 1.255, 0.477], ['Egypt', 0.187, 0.039, 0.454, 0.576],
+    ['Morocco', 0.187, 0.072, 0.618, 0.575], ['Paraguay', 0.17, 0.111, 0.808, 0.554], ['Swaziland', 0.164, 0.093, 0.754, 0.5],
+    ['Gabon', 0.157, 0.267, 1.304, 0.408], ['Thailand', 0.157, 0.086, 0.739, 0.575], ['El salvador', 0.157, 0.064, 0.641, 0.487],
+    ['Sri lanka', 0.155, 0.068, 0.662, 0.593], ['Bolivia', 0.14, 0.104, 0.862, 0.531], ['Honduras', 0.13, 0.071, 0.738, 0.486],
+    ['Jamaica', 0.13, 0.147, 1.064, 0.524], ['Pakistan', 0.128, 0.043, 0.582, 0.39], ['Bangladesh', 0.127, 0.019, 0.384, 0.393],
+    ['Philippines', 0.126, 0.092, 0.854, 0.663], ['Nicaragua', 0.126, 0.1, 0.894, 0.501], ['Congo', 0.122, 0.056, 0.68, 0.46],
+    ['Romania', 0.113, 0.122, 1.037, 0.608], ['Indonesia', 0.11, 0.093, 0.915, 0.499], ['Guyana', 0.105, 0.164, 1.247, 0.577],
+    ['Ivory Coast', 0.097, 0.053, 0.739, 0.447], ['Botswana', 0.094, 0.113, 1.1, 0.496], ['India', 0.086, 0.043, 0.709, 0.454],
+    ['Papua n.guinea', 0.078, 0.07, 0.948, 0.377], ['Cameroon', 0.076, 0.036, 0.684, 0.407], ['Cape Verde Is.', 0.076, 0.074, 0.992, 0.472],
+    ['Senegal', 0.072, 0.016, 0.477, 0.416], ['Sudan', 0.067, 0.047, 0.837, 0.341], ['Zimbabwe', 0.065, 0.053, 0.898, 0.429],
+    ['Sierra leone', 0.064, 0.005, 0.291, 0.38], ['Lesotho', 0.063, 0.029, 0.678, 0.483], ['China', 0.06, 0.048, 0.891, 0.632],
+    ['Benin', 0.059, 0.022, 0.605, 0.332], ['Haiti', 0.057, 0.019, 0.575, 0.375], ['Kenya', 0.056, 0.031, 0.747, 0.457],
+    ['Ghana', 0.052, 0.014, 0.516, 0.465], ['Zambia', 0.051, 0.074, 1.209, 0.535], ['Mauritania', 0.05, 0.046, 0.961, 0.423],
+    ['Somalia', 0.049, 0.023, 0.682, 0.41], ['Gambia', 0.048, 0.014, 0.534, 0.338], ['Nigeria', 0.048, 0.042, 0.937, 0.367],
+    ['Guinea', 0.043, 0.011, 0.516, 0.414], ['Rwanda', 0.043, 0.008, 0.441, 0.338], ['Madagascar', 0.041, 0.004, 0.299, 0.514],
+    ['Togo', 0.04, 0.031, 0.879, 0.402], ['Guinea-biss', 0.039, 0.029, 0.859, 0.325], ['Mozambique', 0.039, 0.005, 0.349, 0.349],
+    ['Comoros', 0.035, 0.027, 0.875, 0.453], ['Mali', 0.035, 0.01, 0.524, 0.337], ['Central Afr.R.', 0.033, 0.011, 0.582, 0.357],
+    ['Angola', 0.033, 0.008, 0.493, 0.457], ['Zaire', 0.033, 0.008, 0.499, 0.408], ['Chad', 0.032, 0.004, 0.358, 0.428],
+    ['Tanzania', 0.032, 0.013, 0.65, 0.41], ['Uganda', 0.032, 0.004, 0.362, 0.39], ['Burundi', 0.03, 0.007, 0.495, 0.395],
+    ['Malawi', 0.03, 0.014, 0.677, 0.427], ['Burkina faso', 0.029, 0.01, 0.581, 0.502], ['Myanmar', 0.029, 0.013, 0.668, 0.396],
+    ['Niger', 0.029, 0.013, 0.68, 0.325]
+]
+
+# 1. Setup Data
+df = pd.DataFrame(data_raw, columns=['Country', 'y', 'k', 'ky_a', 'h'])
+df['log_y'] = np.log(df['y'])
+
+# 2. Model Errors (Logs)
+df['e_CD'] = df['log_y'] - np.log(df['k']**(1/3))
+df['e_HJ'] = df['log_y'] - np.log(df['ky_a'] * df['h'])
+
+# 3. Create Quartiles based on log(y)
+# qcut assigns labels Q1 (lowest) to Q4 (highest)
+df['Quartile'] = pd.qcut(df['log_y'], 4, labels=['Q1', 'Q2', 'Q3', 'Q4'])
+
+# 4. Calculate RMSE per Quartile
+results = []
+for q in ['Q1', 'Q2', 'Q3', 'Q4']:
+    subset = df[df['Quartile'] == q]
+    rmse_cd = np.sqrt(np.mean(subset['e_CD']**2))
+    rmse_hj = np.sqrt(np.mean(subset['e_HJ']**2))
+    results.append({'Quartile': q, 'RMSE_CD': rmse_cd, 'RMSE_HJ': rmse_hj})
+
+# 5. Display Table
+res_df = pd.DataFrame(results)
+print(res_df.to_string(index=False))
+
+```
+:::
+
+#### 4. Interpreting model fit
+
+In this section you will interpret your fit evidence from all three metrics: overall RMSE in logs, explained share of variance, and quartile RMSE patterns. Your goal is to explain *which model fits better*, *what “better” means for each statistic*, and *what the fit evidence suggests about where the models succeed and fail*.
+
+Write 300–450 words that addresses all the parts below. You must explicitly reference your previous work.
+
+1.  Overall error magnitude (C1): Compare $RMSE_{\log}^{CD}$ and $RMSE_{\log}^{HJ}$. Translate each RMSE into an intuitive “typical multiplicative error factor” using $\exp(RMSE_{\log})$. Which model has the smaller typical factor error, and by how much?
+
+2.  Dispersion explained (C2): Compare $ExplainedShare^{CD}$ and $ExplainedShare^{HJ}$. Interpret this statistic in plain language. What does it mean if explained share rises meaningfully from one model to another? ECON 388: How does it compare to the estimated $R^2$ in your regression? What does your estimates tell you about economists' understanding of economic growth?
+
+3.  What model is better at fittin the countries by distribution of income? (C3): Using your quartile table, identify the statistics in the list below. State the relevant RMSE values. What does this pattern suggest about which countries the additional Hall–Jones ingredients, especially human capital, help explain?
+
+    a.  The quartile where Hall–Jones improves fit the most (largest drop in $RMSE_{\log,q}$)
+    b.  One quartile where improvement is small or negative.
+
+4.  Reconciling the evidence: Do the three metrics tell a consistent story, same “winner” and same interpretation, or do they point in different directions? If they differ, explain how.
+
+5.  Limits of fit interpretation: State one limitation of using fit metrics in this setting. Your limitation should be about measurement or model structure. Some relevant dimensions are: PPP comparability, quality vs quantity of schooling, capital stock measurement, complete-case sample selection, or what the residual TFP is still capturing. Explain how these limitations could mechanically affect one of your fit metrics.
+
+::: {.callout-note title="Answer" icon="false"}
+*1.  Overall error magnitude*
+
+The Cobb-Douglas RMSE is 1.1719, while the Hall-Jones has an RSME of 1.1498, as found in my calculations above. The RMSE represents the standard deviation of the residuals, in log points. Using the typical multiplicative error factor, the C-D would become 3.228, while H-J would become 3.158. These are both high error magnitudes, although this shows that the Hall-Jones model’s is slightly smaller, by .07.  
+
+*2.  Dispersion explained*
+
+The Cobb-Douglas model has a .6816 explained share of variance, while the H-J model rests at .5444. The explained share tells us what percentage of the spread over rich and poor countries is explained by things we can measure, such as physical and human capital. A higher number demonstrates a better theory at finding tangible reasons to explain the economy’s productivity, while a lower number demonstrates that there is much more we don’t know. The C-D model focuses on labor and capital, while the H-J model adds human capital to the equation. Having a higher share of variance in the Cobb-Douglas model implies we can learn that this equation is better at explaining the residual.
+
+3\.  What model is better at fitting the countries by distribution of income?
+
+Q4, with an RMSE of 0.240086 has the biggest improvement from the original RMSE. Interestingly enough, the Hall-Jones model also has its lowest here, although that is only 0.298597, slightly higher than the Cobb-Douglas RMSE. The largest change occurs between Q1 and Q2. The RMSE decreases as the table moves down the number of quartiles. In the Hall-Jones model, the differences are as follows: between Q1 and Q2, -.637331; between Q2 and Q3, -.498469; Q3 and Q4 -.447497. The smallest improvement lies between Q3 and Q4.
+
+This suggests that the Hall-Jones’ model’s inclusion of more factors, especially human capital, has a smaller error in the richer countries, and higher errors in poorer countries. This implies that human capital makes a bigger difference in the productivity in richer countries but plays a smaller role in poorer countries. However, we must also keep in mind that the Cobb-Douglas model also becomes more accurate in richer countries.
+
+*4.  Reconciling the evidence*
+
+The three metrics tell slightly different stories. Using the RMSE, we observe that the Hall-Jones model is more accurate at the error magnitude. However, the Cobb-Douglas has a better explained share. We can interpret this to mean that the Cobb-Douglas model attributes higher levels of the gap between the rich and poor to capital, whereas adding human capital as a factor still leaves a large gap of unknown influence.
+
+*5.  Limits of fit interpretation*
+
+One of the biggest limitations to these metrics is the quality of human capital. The model measures the value based off of number of years in school, but this would not necessarily be accurate. Education across countries has a huge degree of variance. For example, 12 years in a Rwandan school would yield vastly different results from 12 years in a Swedish school, which is also quite different from 12 years in an American school, and so forth. Richer countries also often have higher quality education systems, which could account for the added accuracy human capital brings to the measurement of total factor productivity in richer countries. On the other hand, education in poorer countries frequently lacks in quality. This could explain why the addition of human capital to the model does little to explain the residual for lower-income countries.
+
+When it comes to the quartiles, the Hall-Jones model once again demonstrates slightly more accuracy, especially going from the rich to really rich countries. However, once again, there is only a slight difference as compared to the Cobb-Douglas model.
+
+It can be concluded that there is no clearly defined winner between the Cobb-Douglas and Hall-Jones model while trying to calculate the residual gap of TFP. Although education is important and plays a role in total factor productivity, it does not explain the rest of the “unknown” in the model. --\>
+
+\`\`\`\`
+:::
+
+## Rubric
+
+| Specification (with learning outcomes) | Meets Expectations | Not Yet |
+|------------------------|------------------------|------------------------|
+| A.1-1 Baseline CD model equation is correct and complete (LO 4.1.5.4, 4.1.5.7, 4.1.5.8) | Writes the Cobb–Douglas development accounting equation using $\alpha$ and includes TFP $A$; clearly states what is observed vs predicted and what “$A=1$” means for the prediction. | Equation is missing key terms (e.g., $A$ or $\alpha$), confuses observed vs predicted objects, or does not represent the development accounting setup. |
+| A.2-1 CD table includes required columns (LO 4.1.5.5, 4.1.5.8) | Table includes: country name, code, observed $y$, $\hat{y}^{CD}$ with $A=1$, and implied $\hat{A}^{CD}=y/\hat{y}^{CD}$. | One or more required columns missing or mislabeled. |
+| A.2-2 CD prediction and implied TFP are computed correctly (LO 4.1.5.8, 4.1.5.10) | $\hat{y}^{CD}$ is computed using the stated equation and $\hat{A}^{CD}$ is consistent with the table entries; values are economically plausible (e.g., not negative or nonsensical). | Calculations contain errors (e.g., inconsistent ratios) or values are implausible due to formula mistakes. |
+| A.2-3 Sorting and display requirement met (LO 4.1.5.5) | Table is sorted by income per capita and the top 5 rows are displayed as requested. | Not sorted and/or not the top 5 rows. |
+| B.1-1 Hall–Jones model equation and variable definitions are correct (LO 4.2.1.1, 4.2.1.2, 4.2.2.3) | Writes the Hall–Jones production/accounting equation for output per worker and clearly defines all new variables (including the human capital term) in a way consistent with the excerpt/lecture notation. | Equation is incomplete/incorrect and/or variables are not defined or are inconsistent with the excerpt. |
+| B.2-1 HJ table includes required columns (LO 4.2.2.3, 4.2.2.5) | Table includes: country name, code, observed $y$, human capital per capita, $\hat{y}^{HJ}$ with $A=1$, and implied $A^{HJ}=y/\hat{y}^{HJ}$. | One or more required columns missing or mislabeled. |
+| B.2-2 HJ prediction and implied TFP are computed correctly (LO 4.2.2.3, 4.2.2.5) | $\hat{y}^{HJ}$ and $A^{HJ}$ are consistent with the stated model and each other; values are economically plausible. | Calculations contain errors or are inconsistent with the stated model. |
+| B.2-3 Sorting and display requirement met (LO 4.2.2.3) | Table is sorted by income per capita and the top 5 rows are displayed as requested. | Not sorted and/or not the top 5 rows. |
+| B.3-1 Scatter plot compares $A^{CD}$ (x) to $A^{HJ}$ (y) on full sample (LO 4.2.2.5, 4.2.2.6) | Scatter plot is present, readable, correctly mapped (x=$A^{CD}$, y=$A^{HJ}$), and uses the full available country sample. | Plot missing, axes reversed/unclear, unreadable, or not full sample. |
+| B.3-2 ECON278 option completed correctly (correlation + interpretation) (LO 4.2.2.6, 4.2.2.7) | Reports correlation coefficient on the full sample and provides a 2–4 sentence interpretation of what high vs low correlation means for comparing implied TFP across models. | Correlation missing/incorrect sample and/or interpretation is missing or generic. |
+| B.3-3 ECON388 option completed correctly (regression + interpretation) (LO 4.2.2.6, 4.2.2.7) | Runs a regression relating $A^{CD}$ and $A^{HJ}$, reports the relationship and $R^2$, interprets $\beta$, explains intercept choice, and correctly explains what $R^2$ measures in this context. | Regression outputs incomplete and/or interpretations are incorrect or missing required parts. |
+| C.1-1 Log error definition is applied consistently (LO 4.2.2.6) | Uses $e_i^{m}=\log(y_i)-\log(\hat{y}_i^{m})$ consistently for both models and uses the same country sample when comparing models. | Inconsistent definitions, inconsistent samples, or mixing logs/levels without explanation. |
+| C.1-2 RMSE in logs computed for both models (LO 4.2.2.6) | Reports $RMSE_{\log}^{CD}$ and $RMSE_{\log}^{HJ}$ on the entire sample with $N$ clearly identified. | One or both RMSE values missing, wrong formula, or unclear sample size. |
+| C.2-1 Explained share of variance computed for both models (LO 4.2.2.6, 4.2.2.7) | Computes $ExplainedShare^{m}=1-\frac{Var(e_i^{m})}{Var(\log(y_i))}$ for both models on the same sample and reports the results clearly. | Missing one model, wrong formula, or sample inconsistency/unclear reporting. |
+| C.3-1 Quartiles defined on observed $\log(y)$ and table reported (LO 4.2.2.6) | Defines Q1–Q4 using observed $\log(y)$, computes $RMSE_{\log,q}^{CD}$ and $RMSE_{\log,q}^{HJ}$, and provides a clear four-row table. | Quartiles defined incorrectly (e.g., on predicted values), missing quartiles, or table incomplete. |
+| C.4-1 Interpretation uses all three fit metrics with intuitive explanations (LO 4.2.2.6, 4.2.2.7) | Interprets RMSE using $\exp(RMSE_{\log})$ as a typical factor error; interprets explained share as dispersion accounted for; and interprets quartile RMSE patterns with explicit numeric references. | Missing one metric, lacks intuitive interpretation, insufficient numeric references, or word count outside range. |
+| C.4-2 Quartile pattern diagnosis is specific (LO 4.1.6.2, 4.2.2.5) | Identifies the quartile with the largest improvement and one quartile with small/negative improvement, citing RMSE values, and links the pattern to model ingredients (especially human capital) in a plausible way. | Quartile discussion is vague, not evidenced by numbers, or not connected to model mechanisms. |
+| C.4-3 Reconciling evidence + limitation is thoughtful and mechanically grounded (LO 4.2.2.7) | Explains whether metrics are consistent and, if not, gives a coherent reason; states one limitation about data/model structure (PPP, schooling quality, capital measurement, sample selection, residual TFP) and explains how it could mechanically affect at least one fit metric. | No reconciliation attempt and/or limitation is generic or not tied to how metrics are computed. |
+| X.1-1 Presentation and auditability (supports all outcomes) | Tables/figures are labeled and readable; variables and models are clearly identified; a grader can verify what was computed and which sample was used without guessing. | Outputs are unlabeled, unclear, or not auditable (unclear variables/sample). |

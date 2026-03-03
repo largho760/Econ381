@@ -1,0 +1,805 @@
+---
+title: "Should Do Ch 5 — Solow Simulations and Policy Experiments"
+author: "Liana Gho"
+date: Feb 10 2026
+format: 
+  html:
+    embed-resources: true
+    toc: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{python}
+#| echo: false
+#| warning: false
+#| message: false
+#| results: hide
+
+# Input your libraries and packages here. This will not display on the HTML rendering.
+
+```
+
+## Objective
+
+This assignment strengthens your ability to use the Solow model as a quantitative measurement tool rather than a set of definitions. You will build a numerical simulation in intensive units, use it to predict transition dynamics under several policy-relevant shocks, and connect those numerical paths back to the model’s logic using an annotated phase diagram and careful interpretation. The emphasis is on producing a reproducible analysis product that combines correct coding, correct economics, and clear judgment about what the model can and cannot say about policy.
+
+## Learning Outcomes Assessed (subset)
+
+<details>
+
+<summary><strong>5.1 Utilize the Solow Model</strong></summary>
+
+<details style="margin-left: 20px;">
+
+<summary>5.1.1 State the Solow Model mathematically</summary>
+
+-   5.1.1.1 Define a stock variable
+-   5.1.1.2 Define a flow variable
+-   5.1.1.4 State the production function
+-   5.1.1.5 State the intratemporal resource constraint
+-   5.1.1.6 State the intertemporal resource constraint (law of motion)
+-   5.1.1.7 Explain the economic intuition behind the law of motion
+
+</details>
+
+<details style="margin-left: 20px;">
+
+<summary>5.1.2 Find a solution to the Solow Model</summary>
+
+-   5.1.2.3 Draw the full Solow phase diagram
+-   5.1.2.6 Identify steady-state capital, investment, consumption, and output in the phase diagram
+-   5.1.2.7 Explain transition dynamics using the phase diagram
+-   5.1.2.9 Solve for steady-state capital and output in levels and intensive units
+-   5.1.2.11 Define the principle of transition dynamics intuitively
+
+</details>
+
+<details style="margin-left: 20px;">
+
+<summary>5.1.3 Conduct quantitative experiments with the Solow Model</summary>
+
+-   5.1.3.1 Explain dynamics and steady-state changes from a change in the investment rate
+-   5.1.3.3 Explain dynamics and steady-state changes from a change in the capital stock
+-   5.1.3.5 Explain dynamics and steady-state changes from a change in TFP
+
+</details>
+
+</details>
+
+<details>
+
+<summary><strong>5.2 Appraise the contributions made by the Solow Model</strong></summary>
+
+-   5.2.2 List the strengths of the Solow Model
+-   5.2.3 List the weaknesses of the Solow Model
+
+</details>
+
+## Sources (required)
+
+You must use all of the following:
+
+1.  Textbook: Chapter 5 (Solow model, steady state, transition dynamics, Golden Rule)
+
+Additional sources may be used for context, but they do not replace these required sources.
+
+## Preliminaries
+
+### Parameter Values
+
+Use the following baseline parameters in **all parts** unless section specific instructions explicitly changes a parameter:
+
+-   Production function: $y_t = Ak_t^{\alpha}$
+-   Baseline parameters: $\alpha = 1/3$, $A = 1.0$, $s = 0.20$, $\delta = 0.05$
+
+You will work in **intensive units (per worker)** and use the simplest Solow model (no population growth and no technology growth).
+
+### Timing and experiment convention
+
+All experiments occur at **time** $t=5$ and are **pre-production**. That means the experiment changes the object used to produce $y_5$, and then the period-5 law of motion uses saving and depreciation based on that same period-5 production.
+
+To make the “before vs after” visible in every simulation, your outputs must clearly show:
+
+-   the baseline path for $t=0,1,2,3,4$ (pre-experiment), and
+-   the post-experiment transition beginning at $t=5$.
+
+Every relevant figure must mark $t=5$ (for example, with a vertical dashed line and/or an annotation).
+
+## Part A — Baseline Solow Simulation
+
+#### 1. Write the model equations you will implement
+
+State the Solow model in intensive units, including the production function, the resource constraint, and the capital law of motion. Make clear what is time-$t$ vs time-$t+1$. Solve analytically for the steady-state capital level $k^*$ implied by the baseline parameter values. Use the numerical values used in the baseline to calculate the value of the steady state.
+
+::: {.callout-note title="Answer" icon="false"}
+$$
+\begin{aligned}
+y_t &= Ak_t^{\alpha} && \text{Production Function} \\
+y_t &= c_t + i_t && \text{Intratemporal Resource Constraint} \\
+k_{t+1} &= (1-\delta)k_t + s y_t && \text{Capital Law of Motion}
+\end{aligned}
+$$
+
+$$
+\begin{align*}
+0 &= s y^* - \delta k^* && \text{1. Set change in capital to zero for steady state} \\
+\delta k^* &= s A (k^*)^\alpha && \text{2. Substitute the production function } y = Ak^\alpha \\
+\frac{k^*}{(k^*)^\alpha} &= \frac{s A}{\delta} && \text{3. Rearrange to isolate capital terms} \\
+(k^*)^{1-\alpha} &= \frac{s A}{\delta} && \text{4. Simplify the exponent} \\
+k^* &= \left( \frac{s A}{\delta} \right)^{\frac{1}{1-\alpha}} && \text{5. Solve for the steady-state capital level}
+\end{align*}
+$$
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# =============================================================================
+# PARAMETERS
+# =============================================================================
+alpha = 1/3      # Capital share
+A = 1.0          # Total factor productivity
+s = 0.20         # Savings rate
+delta = 0.05     # Depreciation rate
+
+# Convergence tolerance
+epsilon = 1e-4   # Relative error tolerance (0.01% of steady state)
+
+# =============================================================================
+# STEADY STATE CALCULATION
+# =============================================================================
+# In steady state: s*A*k^alpha = delta*k
+# Solving: k* = (s*A/delta)^(1/(1-alpha))
+k_star = (s * A / delta) ** (1 / (1 - alpha))
+y_star = A * (k_star ** alpha)
+c_star = (1 - s) * y_star
+i_star = s * y_star
+
+print("=" * 60)
+print("STEADY STATE VALUES")
+print("=" * 60)
+print(f"k* = {k_star:.6f}")
+print(f"y* = {y_star:.6f}")
+print(f"c* = {c_star:.6f}")
+print(f"i* = {i_star:.6f}")
+print()
+
+
+```
+:::
+
+#### 2. Baseline simulation from below steady state
+
+Set the initial capital stock to half of the steady-state value, $k_0 = \frac{1}{2}k^*$. Simulate the economy forward until it reaches the steady state, by convergence through a *while loop*, and show 10 periods of simulation after you reach steady state. For example, identify the first period $t^{conv}$ such that $k_t$ is “close enough” to $k^*$ and stays close thereafter. Report a convergence tolerance and justify it briefly: a relative error tolerance like $\frac{|k_t-k^*|}{k^*} < \epsilon$. Then run the simulation through $t^{conv} + 10$.
+
+Please display the first 5 rows of your final simulated dataset and provide separate time-series plots of $k_t$, $y_t$, and $c_t$ from $t=0$ through $t=t^{conv}+10$, clearly labeled and in tabset.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+import pandas as pd
+import numpy as np
+
+# 1. Setup Parameters
+alpha = 1/3
+A = 1.0
+s = 0.20
+delta = 0.05
+k_star = 8.0  # Calculated analytically as ( (s*A)/delta )**(1/(1-alpha))
+
+# 2. Initial Conditions
+k_t = 0.5 * k_star
+epsilon = 0.0001 # Tolerance: 0.01% relative error ensures high precision
+data = []
+t = 0
+converged = False
+
+# 3. Convergence Loop
+while not converged:
+    y_t = A * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    
+    data.append({'t': t, 'k': k_t, 'y': y_t, 'c': c_t, 'i': i_t})
+    
+    # Check if we are "close enough" to k*
+    if abs(k_t - k_star) / k_star < epsilon:
+        converged = True
+        t_conv = t # Mark the convergence period
+    
+    # Capital Law of Motion for next period
+    k_t = k_t + i_t - (delta * k_t)
+    t += 1
+
+# 4. Add exactly 10 periods AFTER convergence
+for extra_t in range(1, 11):
+    current_t = t_conv + extra_t
+    y_t = A * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    
+    data.append({'t': current_t, 'k': k_t, 'y': y_t, 'c': c_t, 'i': i_t})
+    k_t = k_t + i_t - (delta * k_t)
+
+# Create final dataset
+df_baseline = pd.DataFrame(data)
+
+print(f"Convergence Tolerance: {epsilon}")
+print(f"Convergence Period (t_conv): {t_conv}")
+print(f"Final Period (t_conv + 10): {t_conv + 10}")
+print("\nFirst 5 rows of the dataset:")
+print(df_baseline.head()) #
+```
+:::
+
+#### 3. Phase diagram for the baseline model
+
+Create an annotated Solow phase diagram for the baseline economy. Your diagram must clearly label $s f(k)$, $\delta k$, and the steady state $k^*$. Add short annotations explaining the direction of motion (why $k$ rises when below $k^*$ and falls when above $k^*$). Your diagram must be coded, not a screenshot of a textbook figure.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Parameters
+alpha = 1/3
+A = 1.0
+s = 0.20
+delta = 0.05
+k_star = 8.0 
+
+# Create a range of capital (k) for plotting
+k_range = np.linspace(0, 12, 500)
+
+# Calculate curves
+investment = s * A * (k_range**alpha) 
+depreciation = delta * k_range         
+
+# Adjust figsize to fit the screen without scrolling
+plt.figure(figsize=(7, 4)) 
+
+plt.plot(k_range, investment, label=r'$sf(k)$', color='blue', lw=2)
+plt.plot(k_range, depreciation, label=r'$\delta k$', color='red', lw=2)
+
+# Mark the Steady State
+plt.scatter(k_star, delta * k_star, color='black', zorder=5)
+plt.axvline(x=k_star, color='black', linestyle=':', alpha=0.5)
+plt.text(k_star + 0.2, (delta * k_star) - 0.05, f'$k^* = {k_star}$', fontsize=10)
+
+# Adjusted Direction of Motion Annotations
+# Shifted start from x=2 to x=3 to avoid the curve overlap
+plt.arrow(3, 0.05, 1.5, 0, head_width=0.02, head_length=0.3, fc='green', ec='green')
+plt.text(2.8, 0.08, 'k increases', color='green', fontsize=9, fontweight='bold')
+
+plt.arrow(11, 0.05, -1.5, 0, head_width=0.02, head_length=0.3, fc='orange', ec='orange')
+plt.text(9.5, 0.08, 'k decreases', color='orange', fontsize=9, fontweight='bold')
+
+# Formatting
+plt.title('Solow Model Phase Diagram: Baseline Economy')
+plt.xlabel('Capital per worker (k)')
+plt.ylabel('Investment / Depreciation')
+plt.legend(loc='upper left')
+plt.grid(True, alpha=0.2)
+plt.ylim(0, 0.7)
+plt.xlim(0, 12) 
+
+plt.tight_layout() 
+plt.show()
+```
+:::
+
+## Part B — Quantitative Experiment 1: Savings Rate
+
+Scenario: The economy begins in its steady state under the baseline parameters. At **time** $t=5$, the savings rate changes immediately and permanently from $s_0=0.2$ to $s_1= 0.1$.
+
+#### 1. Analytical prediction using the phase diagram
+
+Explain how and why the phase diagram changes when $s$ falls. State the predicted direction of change for $k$, $y$, $i$, and $c$ at $t=5$ and over time, and whether the steady state changes.
+
+::: {.callout-note title="Answer" icon="false"}
+<!--The phase diagram will change by $s_1 f(k)$ suddenly being smaller than $s_0 f(k)$. The amount of capital will still be at the previous steady state (i.e., $k=8$), but $k$ will being decreasing each period until the new steady state is reached. Changing the savings rate means investment decreases, consumption increases, and $y$ will even decrease over time.-->
+:::
+
+#### 2. Numerical simulation and time-series evidence
+
+Simulate the shock and provide time series for $k_t$, $y_t$, $i_t$, and $c_t$, clearly marking $t=5$. To make pre- vs post-experiment visible, your main plot must include the full time range and clearly separate the “pre” segment ($t=0$ to $4$) from the post-shock transition (starting at $t=5$). Use the “converge + 10” period rule applied to the post-shock steady state.
+
+Mark in your charts: the initial steady state $(k^*_0, y^*_0, c^*_0)$ under $s_0$, the new steady state $(k^{*}_1, y^{*}_1, c^{*}_1)$ under $s_1$, and the percent change in steady-state consumption from the old to the new steady state.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Parameters
+alpha = 1/3
+A = 1.0
+s0 = 0.20
+s1 = 0.10
+delta = 0.05
+epsilon = 0.0001
+
+# Calculate steady states
+k_star_0 = ( (s0 * A) / delta )**(1 / (1 - alpha)) # 8.0
+k_star_1 = ( (s1 * A) / delta )**(1 / (1 - alpha)) # ~2.83
+
+# 2. Simulation Logic
+data_shock = []
+k_t = k_star_0 # Start at initial steady state
+
+# Pre-shock periods: t=0 to t=4
+for t in range(5):
+    y_t = A * (k_t**alpha)
+    i_t = s0 * y_t
+    c_t = y_t - i_t
+    data_shock.append({'t': t, 'k': k_t, 'y': y_t, 'c': c_t, 'i': i_t})
+    # Steady state: k remains constant
+    k_t = k_t + i_t - (delta * k_t)
+
+# Post-shock transition: Starting at t=5
+t = 5
+converged = False
+while not converged:
+    y_t = A * (k_t**alpha)
+    i_t = s1 * y_t # Shock applied here
+    c_t = y_t - i_t
+    
+    data_shock.append({'t': t, 'k': k_t, 'y': y_t, 'c': c_t, 'i': i_t})
+    
+    # Check convergence to new steady state
+    if abs(k_t - k_star_1) / k_star_1 < epsilon:
+        converged = True
+        t_conv = t
+    
+    k_t = k_t + i_t - (delta * k_t)
+    t += 1
+
+# Add 10 periods post-convergence
+for extra_t in range(1, 11):
+    y_t = A * (k_t**alpha)
+    i_t = s1 * y_t
+    c_t = y_t - i_t
+    data_shock.append({'t': t, 'k': k_t, 'y': y_t, 'c': c_t, 'i': i_t})
+    k_t = k_t + i_t - (delta * k_t)
+    t += 1
+
+df_shock = pd.DataFrame(data_shock)
+
+# Calculate steady state values for markers
+y_star_0 = A * (k_star_0**alpha)
+y_star_1 = A * (k_star_1**alpha)
+i_star_0 = s0 * y_star_0
+i_star_1 = s1 * y_star_1
+c_star_0 = (1 - s0) * y_star_0
+c_star_1 = (1 - s1) * y_star_1
+
+# Shared plotting function to ensure consistency
+def plot_solow_shock(df, var, title, ylabel, ss0, ss1):
+    plt.figure(figsize=(7, 4))
+    plt.plot(df['t'], df[var], lw=2, color='blue')
+    
+    # Mark the experiment timing
+    plt.axvline(x=5, color='black', linestyle='--', alpha=0.6, label='Shock (t=5)')
+    
+    # Mark steady states
+    plt.axhline(y=ss0, color='green', linestyle=':', alpha=0.8, label=f'Initial SS ({ss0:.2f})')
+    plt.axhline(y=ss1, color='red', linestyle=':', alpha=0.8, label=f'New SS ({ss1:.2f})')
+    
+    plt.title(title)
+    plt.xlabel('Time (t)')
+    plt.ylabel(ylabel)
+    plt.legend(fontsize='small', loc='best')
+    plt.grid(True, alpha=0.2)
+    plt.tight_layout()
+    plt.show()
+
+# Generate the plots for the tabset
+# Capital Plot
+plot_solow_shock(df_shock, 'k', 'Capital Transition ($k_t$)', 'Capital per worker', k_star_0, k_star_1)
+
+# Output Plot
+plot_solow_shock(df_shock, 'y', 'Output Transition ($y_t$)', 'Output per worker', y_star_0, y_star_1)
+
+# Investment Plot
+plot_solow_shock(df_shock, 'i', 'Investment Transition ($i_t$)', 'Investment per worker', i_star_0, i_star_1)
+
+# Consumption Plot
+plot_solow_shock(df_shock, 'c', 'Consumption Transition ($c_t$)', 'Consumption per worker', c_star_0, c_star_1)
+```
+
+<!-- Paste/Render your figures and your steady-state comparison table here. -->
+:::
+
+#### 3. Policy judgment: what savings rate would you want?
+
+Using the Golden Rule logic from Chapter 5, state the savings rate that maximizes steady-state consumption under the baseline parameters ($\alpha=1/3$, $A=1$, $\delta=0.05$). Then write 150–250 words explaining whether the Golden Rule benchmark is a good policy target in this scenario. Discuss why the transition path matters for welfare across generations; include in your discussion the distributional consequences of the policy change: across time, different generations will sacrifice or reap the rewards of that sacrifice.
+
+::: {.callout-note title="Answer" icon="false"}
+<!-- According to the Golden Rule logic, the optimal savings rate would be equal to alpha. In this case, it would be 1/3, or 33.3%. It wouldn't neccessarily be a good idea to jump from a current savings rate of .2 to .33, because such a drastic change would be a huge sacrifice for the current generation. That transition path is definitely a good benchmark to reach, but policymakers should also keep in mind the welfare of all generations. Increasing the savings rate to 33.3% would be a good long-term goal, and would certainly benefit later generations to come. However, they should be careful and make slow movements towards that goal to distribute the sacrifices and pains across generations. Otherwise, the current generation would have to suffer. The goal should be to help everyone, and while sacrifices for future welfare can be good, the jump from .2 to .33 would be unideal.  -->
+:::
+
+## Part C — Quantitative experiment 2: Technology Transfers
+
+Scenario: A country begins in its steady state under the baseline parameters. At **time** $t=5$, TFP rises permanently from $A_0 = 1.0$ to $A_1 = 1.5$ due to technology transfer policies.
+
+#### 1. Analytical prediction using the phase diagram
+
+Explain how and why an increase in $A$ affects $f(k)$, $sf(k)$, and the steady state using a phase diagram. Explain what happens to $y$, $k$, $i$, and $c$ at $t=5$ and during transition.
+
+::: {.callout-note title="Answer" icon="false"}
+\<!-- An increase in TFP causes all factors of production to become more efficient, which increases the output and productivity. The output, investment, and consumption all increase, although the capital remains the same. Additionaly, neither the savings rate nor the depreciation rate change.
+
+The output will jump at the initial shock, but then the increase will become gradual once more as it has to take time to accumulate more capital. --\>
+:::
+
+#### 2. Numerical simulation and time-series evidence
+
+Simulate the permanent TFP increase and provide time series for $k_t$, $y_t$, $i_t$, and $c_t$, clearly marking $t=5$. Report the percent change in steady-state output, the percent change in steady-state consumption, and a transition-speed metric you define and justify (for example, the first period when output closes 90% of the steady-state gap). Use the “converge + 10” rule applied to the post-shock steady state.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+# 1. Parameters
+alpha = 1/3
+s = 0.20
+delta = 0.05
+A0, A1 = 1.0, 1.5
+epsilon = 0.0001
+
+# Analytical Steady States
+k_star_0 = ( (s * A0) / delta )**(1 / (1 - alpha)) # 8.0
+k_star_1 = ( (s * A1) / delta )**(1 / (1 - alpha)) # ~14.70
+
+y_star_0 = A0 * (k_star_0**alpha)
+y_star_1 = A1 * (k_star_1**alpha)
+
+# 2. Simulation
+data_tfp = []
+k_t = k_star_0
+
+# Pre-shock (t=0 to 4)
+for t in range(5):
+    y_t = A0 * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    data_tfp.append({'t': t, 'k': k_t, 'y': y_t, 'i': i_t, 'c': c_t})
+    k_t = k_t + i_t - (delta * k_t)
+
+# Post-shock Transition (t=5 onwards)
+t = 5
+converged = False
+while not converged:
+    y_t = A1 * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    data_tfp.append({'t': t, 'k': k_t, 'y': y_t, 'i': i_t, 'c': c_t})
+    
+    # Converge + 10 Rule
+    if abs(k_t - k_star_1) / k_star_1 < epsilon:
+        converged = True
+        t_conv = t
+    
+    k_t = k_t + i_t - (delta * k_t)
+    t += 1
+
+# Add 10 periods post-convergence
+for extra_t in range(1, 11):
+    y_t = A1 * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    data_tfp.append({'t': t, 'k': k_t, 'y': y_t, 'i': i_t, 'c': c_t})
+    k_t = k_t + i_t - (delta * k_t)
+    t += 1
+
+df_tfp = pd.DataFrame(data_tfp)
+
+# 3. Calculations
+pct_y = ((y_star_1 - y_star_0) / y_star_0) * 100
+pct_c = ((( (1-s)*y_star_1 ) - ( (1-s)*y_star_0 )) / ( (1-s)*y_star_0 )) * 100
+
+# Calculate Transition Speed (50% gap closure)
+y_midpoint = y_star_0 + 0.5 * (y_star_1 - y_star_0)
+t_50 = df_tfp[df_tfp['y'] >= y_midpoint]['t'].iloc(0)[0] - 5
+
+print(f"Percent Change y*: {pct_y:.2f}%")
+print(f"Percent Change c*: {pct_c:.2f}%")
+print(f"Transition Speed (t_50): {t_50} periods to close 50% of the output gap.")
+
+# Shared plotting function for Part C
+def plot_tfp_series(var, title, ylabel, ss0, ss1):
+    plt.figure(figsize=(7, 4))
+    plt.plot(df_tfp['t'], df_tfp[var], lw=2, color='darkblue')
+    plt.axvline(x=5, color='black', linestyle='--', alpha=0.6, label='TFP Shock (t=5)')
+    plt.axhline(y=ss0, color='gray', linestyle=':', label='Initial SS')
+    plt.axhline(y=ss1, color='red', linestyle=':', label='New SS')
+    plt.title(title)
+    plt.xlabel('Time (t)')
+    plt.ylabel(ylabel)
+    plt.legend(fontsize='small')
+    plt.grid(True, alpha=0.2)
+    plt.tight_layout()
+    plt.show()
+
+# Example for Output
+plot_tfp_series('y', 'Output Transition Dynamics', 'y', y_star_0, y_star_1)
+
+```
+
+<!-- Paste/Render your figures and your transition summary here. -->
+:::
+
+#### 3. Policy memo: does one-time technology transfer reduce poverty?
+
+Write 250–400 words evaluating a one-time technology transfer policy intended to reduce poverty. Your memo must separate what the Solow model predicts (levels, transition speed, steady state) from what the Solow model does not address (distribution, institutions, political economy, implementation constraints). Use your simulation results as quantitative evidence. Evaluate the real-world usefulness of a policy **solely** based on the Solow model.
+
+:::: {.callout-note title="Answer" icon="false"}
+::: {.callout-note title="Answer" icon="false"}
+As seen in the model, one-time technology transfer policies would be more effective than policies to increase the savings. A sharp increase in the savings rate would call for a painful initial decrease in current living standards before progress could be made.
+
+The Solow model predicts that a one-time technology transfer policy would lead to an increase in Total Factor Productivity. This allows consumption to make an upwards jump (as seen in the models above), causing an immediate boost. This generates a permanent 83.71% increase in both steady-state output and consumption per worker. After the jump, the capital accumulation continues to increase.
+
+This is an example of an increase in the level–technology increases don't necessarily increase the savings rate, yet it still leads to a higher level of output.
+
+The increase in technology can potentially lead to a higher savings rate. The increased total factor productivity also leads to an increased marginal product of capital, which incentives investment. Increased investment leads to a higher steady state, and faster growth. t
+
+The transition speed operates as follows: In the model, if an economy is very far below steady state, it will experience fast growth. As it nears steady state, the growth rate steadily decreases until steady state is reached.
+
+However, there are a couple things the Solow model does not address.:
+
+Firstly, it doesn't show any distribution of wealth, consumption, or capital. Policies intended to reduce poverty may increase the overall consumption, but the 83.71% gain may only affect those who are already well-off, leaving the poverty in their sad state.
+
+Secondly, the Solow model assumes that people will be able to efficiently use their capital. In some cases, bad institutions exist. This leads to poor property ownership rights, widespread corruption, unenforced contracts, discouraged investment, and poor allocation of resources. A good political economy is needed. Even aside from poor institutions, there may be interest groups or politicians who prevent the policy from being properly implemented.
+
+And finally, one must keep in mind the restraints of human capital. A technological increase is only useful to one who knows how to use it. Drought-resistant seeds will not help someone who doesn't know how to use them. Better technology in factories is useless to someone who cannot operate it.
+
+Despite these risks, a one-time technology transfer policy is most likely to generate increased output and reduce poverty. By increasing total factor productivity, it will lead to a jump in output without pains of reductions in living standards.
+:::
+::::
+
+## Part D — Quantitative Experiment 3: Foreign Aid
+
+Scenario: A country receives an aid package that doubles its capital stock at **time** $t=5$. There is no parameter change (same $s$, $\delta$, $A$). You will analyze two initial conditions.
+
+#### 1. Case 1: the economy starts in steady state
+
+Simulate a one-time doubling of capital at $t=5$ starting from steady state. Provide time series for $k_t$, $y_t$, $i_t$, and $c_t$ and explain what happens to consumption immediately and in the long run. Report the initial percent change in consumption at $t=5$, the long-run percent change in steady-state consumption. Use the “converge + 10” rule applied to the relevant steady state.
+
+:::: {.callout-note title="Answer" icon="false"}
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+# Parameters
+alpha, A, s, delta = 1/3, 1.0, 0.20, 0.05
+epsilon, k_star = 0.0001, 8.0
+
+data_aid = []
+k_t = k_star
+
+# 1. Pre-shock (t=0 to 4)
+for t in range(5):
+    y_t = A * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    data_aid.append({'t': t, 'k': k_t, 'y': y_t, 'i': i_t, 'c': c_t})
+    k_t = k_t + i_t - (delta * k_t)
+
+# 2. The Shock at t=5: Double Capital
+k_t = k_star * 2 
+
+# 3. Transition back to Steady State
+t = 5
+converged = False
+while not converged:
+    y_t = A * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    data_aid.append({'t': t, 'k': k_t, 'y': y_t, 'i': i_t, 'c': c_t})
+    if abs(k_t - k_star) / k_star < epsilon:
+        converged = True
+    k_t = k_t + i_t - (delta * k_t)
+    t += 1
+
+# Add 10 periods post-convergence
+for extra_t in range(1, 11):
+    y_t = A * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    data_aid.append({'t': t, 'k': k_t, 'y': y_t, 'i': i_t, 'c': c_t})
+    k_t = k_t + i_t - (delta * k_t)
+    t += 1
+
+df_aid = pd.DataFrame(data_aid)
+
+# 4. Calculations
+c_pre = (1 - s) * A * (k_star**alpha)
+c_jump = df_aid[df_aid['t'] == 5]['c'].values[0]
+pct_change_initial = ((c_jump - c_pre) / c_pre) * 100
+
+print(f"Initial % change in c at t=5: {pct_change_initial:.2f}%")
+print(f"Long-run % change in c*: 0.00% (returns to baseline)")
+
+```
+
+::: panel-tabset
+## Quantitative Summary
+
+The simulation shows that a one-time injection of capital provides a temporary boost to welfare but fails to alter the long-run trajectory of the economy.
+
+-   Initial Shock ($t=5$): Consumption jumps by 25.99% as the doubled capital stock ($k=16$) instantly increases output.
+-   Long-run Outcome: The change in steady-state consumption is 0%.
+-   Economic Logic: Because the structural parameters ($s, A, \delta$) are unchanged, the steady state remains at $k=8.0$. At $k=16$, depreciation exceeds investment, leading to a gradual capital decay.
+
+## Time Series Plots
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the Code"
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+axes = axes.flatten()
+vars_plot = [('k', 'Capital ($k_t$)', k_star), ('y', 'Output ($y_t$)', A*k_star**alpha), 
+             ('i', 'Investment ($i_t$)', s*A*k_star**alpha), ('c', 'Consumption ($c_t$)', (1-s)*A*k_star**alpha)]
+
+for i, (v, label, ss) in enumerate(vars_plot):
+    axes[i].plot(df_aid['t'], df_aid[v], color='purple', lw=2)
+    axes[i].axvline(x=5, color='black', linestyle='--', alpha=0.5, label='Aid (t=5)')
+    axes[i].axhline(y=ss, color='gray', linestyle=':', label='Steady State')
+    axes[i].set_title(label)
+    axes[i].grid(True, alpha=0.2)
+    if i == 0: axes[i].legend(fontsize='small')
+
+plt.tight_layout()
+plt.show()
+```
+
+## Phase Diagram Analysis
+
+The aid package moves the economy to the right of the steady state on the phase diagram. In this region, the depreciation line ($\delta k$) is above the investment curve ($sf(k)$), which mathematically forces $\Delta k$ to be negative. Consequently, the economy must return to its original equilibrium point.
+:::
+::::
+
+#### 2. Case 2: the economy starts below steady state
+
+Now assume the economy starts below steady state with $k_0 = \frac{1}{2}k^*$. Simulate the economy and apply the same one-time capital doubling at $t=5$. Provide a time series for $k_t$, $y_t$, $i_t$, and $c_t$, clearly marking $t=5$, the initial percent change in consumption at $t=5$. Use the “converge + 10” rule applied to the relevant steady state.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+# Parameters
+k_star = 8.0
+k_0 = k_star / 2  # Starts at 4.0
+
+data_case2 = []
+k_t = k_0
+
+# 1. Pre-shock (t=0 to 4) - Natural Growth
+for t in range(5):
+    y_t = A * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    data_case2.append({'t': t, 'k': k_t, 'y': y_t, 'i': i_t, 'c': c_t})
+    k_t = k_t + i_t - (delta * k_t)
+
+# 2. The Shock at t=5: Double Capital (from ~4.6 to ~9.2)
+# Note: k_t has grown slightly from 4.0 by t=5
+k_before_shock = k_t
+k_t = k_t * 2 
+
+# 3. Transition (Converge + 10)
+t = 5
+converged = False
+while not converged:
+    y_t = A * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    data_case2.append({'t': t, 'k': k_t, 'y': y_t, 'i': i_t, 'c': c_t})
+    
+    if abs(k_t - k_star) / k_star < epsilon:
+        converged = True
+    
+    k_t = k_t + i_t - (delta * k_t)
+    t += 1
+
+# Add 10 periods
+for extra_t in range(1, 11):
+    y_t = A * (k_t**alpha)
+    i_t = s * y_t
+    c_t = y_t - i_t
+    data_case2.append({'t': t, 'k': k_t, 'y': y_t, 'i': i_t, 'c': c_t})
+    k_t = k_t + i_t - (delta * k_t)
+    t += 1
+
+df_case2 = pd.DataFrame(data_case2)
+
+# Calculation: Initial % change in c at t=5
+c_t4 = df_case2[df_case2['t'] == 4]['c'].values[0]
+c_t5 = df_case2[df_case2['t'] == 5]['c'].values[0]
+pct_change_c = ((c_t5 - c_t4) / c_t4) * 100
+
+print(f"Initial % change in consumption at t=5: {pct_change_c:.2f}%")
+
+
+```
+
+<!-- Paste/Render your figures, percent change, and comparison here. -->
+:::
+
+#### 3. Initial Condition Comparison
+
+We use consumption as a proxy for welfare. Compare the paths of consumption under both initial conditions and provide an analysis of the economic welfare of the simulated countries.
+
+::: {.callout-note title="Answer" icon="false"}
+\`\`\`{plt.figure(figsize=(10, 6))}
+
+# Case 1: Aid at Steady State (Spike and Decay)
+
+plt.plot(df_aid\['t'\], df_aid\['c'\], label='Case 1: Aid at Steady State', color='purple', lw=2, linestyle='--')
+
+# Case 2: Aid Below Steady State (Jump to SS)
+
+plt.plot(df_case2\['t'\], df_case2\['c'\], label='Case 2: Aid Below Steady State', color='teal', lw=2)
+
+plt.axvline(x=5, color='red', linestyle=':', label='Aid Injection (t=5)') plt.title('Welfare Comparison: Consumption Paths ($c_t$)') plt.xlabel('Time (t)') plt.ylabel('Consumption (c)') plt.legend() plt.grid(True, alpha=0.2) plt.show() #\| code-fold: true #\| code-summary: "Show the code"
+
+\`\`\`
+
+<!-- Paste/Render your figures and the reported percent changes here. -->
+:::
+
+#### 3. Synthesis: what does Solow teach about foreign aid?
+
+Write 300–450 words summarizing what Part C and D teach about the consequences of foreign aid. Your synthesis must answer all of the following: whether aid has a long-run effect on steady-state welfare in this model, what the short-run benefit is, what the model suggests about “capital transfers” versus “technology/institution transfers,” and one major limitation of applying this conclusion to the real world.
+
+::: {.callout-note title="Answer" icon="false"}
+<!-- Delete this and write your synthesis. -->
+:::
+
+## Rubric
+
+| Specification (with learning outcomes) | Meets Expectations | Not Yet |
+|------------------------|------------------------|------------------------|
+| A.1-1 Solow equations stated in intensive units with correct time indexing (LO 5.1.1.4, 5.1.1.5, 5.1.1.6) | States $y_t = Ak_t^\alpha$, resource constraint, and $k_{t+1}$ law of motion clearly; distinguishes time $t$ objects from time $t+1$ correctly. | Missing equations, incorrect indexing, or not in intensive units. |
+| A.1-2 Stock/flow interpretation is coherent (LO 5.1.1.1, 5.1.1.2, 5.1.1.7) | Correctly identifies which objects are stocks vs flows and explains the economic intuition behind the law of motion (saving adds, depreciation subtracts). | Stock/flow confusion or intuition is vague/incorrect. |
+| A.1-3 Steady state derived and evaluated numerically using baseline parameters (LO 5.1.2.9) | Provides a correct analytic expression for $k^*$ and computes the numerical value using $\alpha=1/3, A=1, s=0.2, \delta=0.05$. | $k^*$ expression or numerical value is missing or incorrect. |
+| A.2-1 Initial condition uses $k_0=\frac{1}{2}k^*$ (LO 5.1.2.11) | Simulation clearly starts from half of steady state and documents the value used. | Wrong initial condition or not documented. |
+| A.2-2 Convergence is implemented via while-loop with a stated tolerance (LO 5.1.2.11) | Uses a while-loop stopping rule based on a clearly stated relative tolerance (or equivalent) and briefly justifies the choice. | No while-loop convergence, tolerance missing, or rule is unclear. |
+| A.2-3 Post-convergence horizon is $t^{conv}+10$ and reported (LO 5.1.2.11) | Reports $t^{conv}$ and shows 10 additional periods after convergence. | Stops too early, does not show post-convergence periods, or $t^{conv}$ not reported. |
+| A.2-4 Dataset preview is shown correctly (LO 5.1.2.7) | Displays first 5 rows of the final tidy simulation dataset with clear column labels. | Preview missing or dataset not interpretable. |
+| A.2-5 Baseline time series are complete and readable in tabset (LO 5.1.2.7) | Provides separate labeled plots for $k_t$, $y_t$, and $c_t$ across the full horizon, organized in a Quarto tabset. | Missing one or more plots, not labeled, or not organized as requested. |
+| A.3-1 Phase diagram is coded and correctly labeled (LO 5.1.2.3, 5.1.2.6) | Diagram is generated from code and labels $sf(k)$, $\delta k$, and $k^*$. | Diagram is a screenshot or missing key curves/labels. |
+| A.3-2 Direction-of-motion annotations are correct (LO 5.1.2.7) | Annotations correctly explain why $k$ rises below $k^*$ and falls above $k^*$ using net investment. | Annotations are missing or economically incorrect. |
+| B.1-1 Savings-rate shock analysis predicts correct comparative statics (LO 5.1.3.1) | Explains how lowering $s$ shifts $sf(k)$ down, lowers $k^*$, and predicts paths of $k,y,i,c$ over time, including impact at $t=5$. | Incorrect comparative statics or unclear link to the phase diagram. |
+| B.2-1 Savings-rate simulation uses correct timing and marks $t=5$ (LO 5.1.3.1) | Simulation applies the permanent change at $t=5$ pre-production and all relevant figures clearly mark $t=5$. | Wrong timing or $t=5$ not clearly identified. |
+| B.2-2 Required time series are provided and pre/post is visible (LO 5.1.3.1) | Provides time series for $k,y,i,c$ across full horizon with clear pre ($0$–$4$) vs post ($\ge 5$) interpretation. | Missing series or pre/post distinction is not visible. |
+| B.2-3 Steady states are identified on charts and percent change in $c^*$ reported (LO 5.1.3.1) | Marks $(k^*_0,y^*_0,c^*_0)$ and $(k^*_1,y^*_1,c^*_1)$ and reports percent change in steady-state consumption accurately. | Missing steady-state markers or percent change is missing/incorrect. |
+| B.3-1 Golden Rule savings rate is stated correctly (LO 5.1.2.9) | Correctly identifies the Golden Rule condition (e.g., $s^{GR}=\alpha$ in this model) and states the implied value with baseline parameters. | Golden Rule stated incorrectly or not connected to the model. |
+| B.3-2 Policy discussion addresses transition and intergenerational tradeoffs (LO 5.2.2, 5.2.3) | 150–250 words; explains why transition paths matter and discusses welfare tradeoffs across generations in a model-consistent way. | Too short/long or discussion is generic and not model-based. |
+| C.1-1 TFP shock analysis predicts correct comparative statics (LO 5.1.3.5) | Explains how higher $A$ shifts $f(k)$ and $sf(k)$ up, raises $k^*$, and predicts paths of $k,y,i,c$ including impact at $t=5$. | Incorrect comparative statics or unclear reasoning. |
+| C.2-1 TFP simulation uses correct timing and marks $t=5$ (LO 5.1.3.5) | Permanent $A$ increase applied at $t=5$ pre-production; all figures mark $t=5$. | Wrong timing or $t=5$ not marked. |
+| C.2-2 Required time series and steady-state percent changes are reported (LO 5.1.3.5) | Provides time series for $k,y,i,c$; reports percent changes in steady-state output and consumption correctly. | Missing time series or missing/incorrect percent changes. |
+| C.2-3 Transition-speed metric is defined, justified, and computed (LO 5.1.2.11) | Defines a sensible speed metric (e.g., time to close 90% of gap), justifies it briefly, and reports the value from the simulation. | Metric missing, not justified, or not computed correctly. |
+| C.3-1 Policy memo uses simulation evidence and separates model scope vs limits (LO 5.2.2, 5.2.3) | 250–400 words; uses quantitative results; clearly distinguishes Solow predictions from omitted real-world mechanisms and evaluates usefulness “solely” within Solow. | Memo is generic, unquantified, or overclaims beyond the model. |
+| D.1-1 Aid from steady state: timing, series, and consumption effects (LO 5.1.3.3) | Doubles $k$ at $t=5$ pre-production; provides $k,y,i,c$ series; reports initial % change in $c_5$ and long-run % change in $c^*$ correctly. | Wrong timing, missing series, or incorrect consumption comparisons. |
+| D.2-1 Aid below steady state: timing, series, and consumption jump (LO 5.1.3.3, 5.1.2.11) | Starts at $k_0=\frac{1}{2}k^*$; doubles $k$ at $t=5$; provides $k,y,i,c$ series; reports initial % change in consumption at $t=5$. | Wrong initial condition, missing series, or missing/incorrect consumption jump. |
+| D.3-1 Initial-condition comparison focuses on welfare via consumption paths (LO 5.1.2.7, 5.2.2, 5.2.3) | Produces a direct comparison of consumption paths (single figure or aligned figures) and provides an interpretation of welfare differences across the two cases. | Comparison is missing, purely descriptive, or not tied to welfare logic. |
+| D.4-1 Synthesis answers required questions and links to Parts C and D (LO 5.2.2, 5.2.3) | 300–450 words; addresses long-run steady-state effects, short-run benefits, capital vs technology/institutions, and one major limitation; explicitly draws on evidence from Parts C and D. | Missing required elements or does not connect to earlier results. |
+| X.1-1 Presentation and auditability (supports all outcomes) | Figures are labeled, $t=5$ is visible, steady states/metrics are clearly reported, and a grader can verify decisions without guessing. | Outputs are unclear, unlabeled, or key choices/metrics are not identifiable. |

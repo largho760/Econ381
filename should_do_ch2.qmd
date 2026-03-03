@@ -1,0 +1,296 @@
+---
+title: "Should Do Ch2 – GDP, Measurement, and Welfare"
+subtitle: Liana Gho
+format: 
+  html:
+    embed-resources: true
+    toc: true
+---
+
+```{python}
+#| echo: false
+#| warning: false
+#| message: false
+#| results: hide
+
+#Imput your libraries and othe packages here. This will now display on the HTML rendering.
+
+#If you are getting an error "Jupyther is not available in this Python installation," make sure you have installed the Jupyter extension for VScode and then try:
+
+# python -m pip install PyYAML jupyter
+
+# in the TERMINAL to install the link between Quarto and Jupyter. Check installation with:
+
+# quarto check jupyter
+
+
+```
+
+## Objective
+
+This assignment will strengthen your ability to think like a macroeconomist who uses measurement frameworks and data rather than slogans or definitions. The emphasis is on economic judgment, interpretation, and explanation.
+
+## Learning Outcomes Assessed
+
+<details>
+
+<summary><strong>2.1 Explain the need and importance of national accounting systems</strong></summary>
+
+</details>
+
+<details>
+
+<summary><strong>2.3 Discuss national income and expenditure trends</strong></summary>
+
+<details style="margin-left: 20px;">
+
+<summary>2.3.1 Describe nominal GDP and measure it using the expenditure, income, and production approaches</summary>
+
+-   2.3.1.1 Define GDP
+
+    -   2.3.1.19 Explain why the production, expenditure, and income measures of GDP are conceptually equivalent and identify common reconciliation issues\
+    -   2.3.1.20 Differentiate government purchases (G) from total government spending, including transfers and interest payments\
+    -   2.3.1.21 Identify intellectual property products (e.g., R&D/software) as investment and explain why classification choices can affect measured shares
+
+    </details>
+
+</details>
+
+<details>
+
+<summary><strong>2.4 Analyze income differences across countries</strong></summary>
+
+<details style="margin-left: 20px;">
+
+<summary><strong>2.4.3 Compare national income and national welfare concepts across countries</strong></summary>
+
+-   2.4.3.1 Define human wellbeing
+
+    -   2.4.3.2 List limitations of GDP in measuring national wellbeing\
+    -   2.4.3.3 Explain a “beyond GDP” welfare approach that adjusts income with health/longevity and other wellbeing components, and how rankings can change\
+    -   2.4.3.5 Describe alternative approaches to measuring national wellbeing
+
+    </details>
+
+</details>
+
+## Sources (required)
+
+You must use all of the following:
+
+1.  Article: *GDP: One of the Great Inventions of the 20th Century*\
+2.  Podcast: Diane Coyle on GDP\
+3.  Federal Reserve Economic Data - [FRED](https://fred.stlouisfed.org/) using their [API](https://fred.stlouisfed.org/docs/api/fred/)
+4.  World Bank – World Development Indicators (via FRED or [World Bank access](https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators))
+
+Additional sources may be used for context, but they do not replace these required sources.
+
+## Part A — Reasoning about GDP boundaries (LO 2.3)
+
+1.  Create two original economic transactions that are plausibly confusing in the context of GDP measurement. At least one must involve government activity or intangibles. They should not be examples already cited in the textbook.
+
+2.  For one of those transactions, write a multiple-choice question with:
+
+    -   Four answer options (A–D)
+    -   Exactly one correct answer
+    -   Three plausible but incorrect distractors
+
+3.  Clearly state:
+
+    -   The correct answer
+    -   Why it is correct
+    -   Why each incorrect option is wrong
+
+Your explanation should rely on GDP logic (final vs intermediate goods, transfers, production boundary, or classification rules), not on memorized definitions.
+
+::: {.callout-note title="Answer" icon="false"}
+Part 1: Transactions Transaction 1: Company buying another company's patent A company buys another company’s patent for more than the original company got the patent several years previously. Transaction 2: government cyber swap One local government develops new technology to help manage traffic and exchanges it with another local government for their equally valued cybersecurity technology. Both governments paid for employees and resources to create both technologies, but neither gained revenue by selling it. The money spent produces it counts toward GDP as government investment, even though it was ultimately for a different good.
+
+Part 2. Question: Company B buys a patent from Company A for \$3 million. Company A had obtained the patent several years previous, at a lower cost. Is this transaction included in GDP calculations, and if so, under what category? Select the answer that describes the situation the best. a. Yes, because company B spent money to buy it. This fits under the category of investment, because the patent will enable future production. b. Yes, because company A made revenue. Its value is subtracted as an intermediate good. c. No, because it is a transfer of assets, which is not extra production. d. No, because patents are not considered final goods.
+
+Part 3. Explanations a. INCORRECT. GDP is not a calculation of all money spent in a certain time period. It’s about new production. b. INCORRECT. Intermediate goods are used up in the production of final goods. c. CORRECT. Transfers of assets are not included in GDP. The asset was produced several years previously. d. INCORRECT. The asset is not considered a final good, but this is not the real reason why it’s not included. This is halfway right, but option C shows better understanding of why.
+:::
+
+## Part B — Expenditure components and trends (LO 2.3)
+
+Using FRED API direct dowload, obtain US Nominal GDP and all major expenditure components:
+
+-   Consumption\
+-   Investment\
+-   Government purchases\
+-   Exports\
+-   Imports
+
+Your deliverables include:
+
+1.  A table showing expenditure shares (as percentages of nominal GDP) for the most recent five quarterly observations.
+2.  A figure showing how these shares evolve since 1960 until today.
+3.  A written interpretation (250–400 words) that:
+    -   Identifies at least one meaningful long-run change in expenditure composition
+    -   Connects at least one change to a historical or structural explanation
+    -   Explains one limitation of interpreting expenditure shares mechanically
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from fredapi import Fred
+
+# Initialize FRED API
+fred = Fred(api_key='a86d3b4839574fdbbcf30941e3247b1f')
+
+# Define FRED Series IDs for Nominal GDP and components
+series_dict = {
+    'GDP': 'GDP',
+    'Consumption': 'PCE',
+    'Investment': 'GPDI',
+    'Government': 'GCE',
+    'Exports': 'EXPGS',
+    'Imports': 'IMPGS'
+}
+
+# Download data
+data = pd.DataFrame({name: fred.get_series(series_id) for name, series_id in series_dict.items()})
+data = data.dropna()
+
+# Calculate Expenditure Shares as percentages
+shares = data.copy()
+for col in ['Consumption', 'Investment', 'Government', 'Exports', 'Imports']:
+    shares[col] = (data[col] / data['GDP']) * 100
+
+# 1. Table: Most recent 5 quarterly observations
+recent_shares = shares[['Consumption', 'Investment', 'Government', 'Exports', 'Imports']].tail(5)
+print("Expenditure Shares of Nominal GDP (%) - Last 5 Quarters")
+print(recent_shares.round(2))
+
+# 2. Figure: Evolution of shares since 1960
+shares_since_1960 = shares.loc['1960-01-01':]
+
+plt.figure(figsize=(12, 7))
+for col in ['Consumption', 'Investment', 'Government', 'Exports', 'Imports']:
+    plt.plot(shares_since_1960.index, shares_since_1960[col], label=col)
+
+plt.title('US GDP Expenditure Components as Share of Total GDP (Since 1960)')
+plt.ylabel('Percentage of Nominal GDP (%)')
+plt.xlabel('Year')
+plt.legend(loc='upper left', bbox_to_anchor=(1, 1))
+plt.grid(True, linestyle='--', alpha=0.7)
+plt.tight_layout()
+plt.show()
+```
+
+```{=html}
+<!--The components’ percentages of GDP have stayed relatively constant over time. Consumption, exports, and imports have all gradually increased since about 1980, whereas government spending has gradually decreased. Most of these changes have been very gradual, although investment seems to have experienced the most vicissitudes. Willingness to invest generally is dependent on future expectations, rather than income. Such expectations fluctuate more, while income generally remains relatively steady, so this makes sense.
+During 2020, everything besides government spending decreased sharply. This was due to the COVID-19 pandemic, which shut down many businesses and slowed the economy. Consumption and trade plunged. However, also during this time, the government started spending much more to help people out who were struggling due to the slowed economy.
+A similar pattern can be found around 2008, during the financial crash experienced that year.
+ The US economy has grown significantly during this time period, and many people have become much richer. This leads to more spending, raising the percentage of GDP counted from consumption. In the beginning of the graph (1960), exports exceeded imports, but that has changed since around 1980. During this time, globalization started expanding, smaller countries began gaining more independence, and many industries moved into these countries where they could produce goods at a low cost. Because of this, the US started importing more than it exported. 
+However, one limitation of interpreting expenditure share mechanically is that it doesn’t take into account differences in changing price levels. Prices on goods counted under consumption could rise faster than other price levels, or the price of foreign products could change significantly compared to the other shares. 
+ -->
+```
+:::
+
+## Part C — GDP, welfare, and empirical justification (LO 2.1 and 2.4)
+
+Design a welfare dashboard with 5–7 indicators that should be reported alongside Real GDP PPP for cross-country comparisons. The indicators should come from the World Bank's World Development Indicator. You can access them via FRED using their API.
+
+Requirements:
+
+1.  Each indicator must be:
+    -   Clearly defined
+    -   Measurable using World Bank's World Development Indicators.
+2.  At least two indicators must be directly motivated by the podcast.
+3.  For each indicator, explain why GDP alone fails to capture that dimension of wellbeing.
+
+::: {.callout-note title="Answer" icon="false"}
+<!-- ```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+
+``` -->
+
+![Life expectancy](./images/ch2/LifeExpectancy.png)
+
+```{=html}
+<!-- Air pollution levels: GDP does not calculate anything about natural environmental factors. Air pollution can be extremely detrimental and dangerous to society, yet is not counted in GDP.
+Life expectancy at birth: GDP does not reflect on how long people live.
+Gini Index: GDP shows an overall amount of money, and GDP per capita shows the average amount of money per person, but neither of these demonstrate wealth distribution. 
+Secure Internet servers: Access to the internet could be a way of measuring the advancement of a country, but is not included in GDP calculations.
+Literacy Rates: GDP does not include anything about education or literacy rates.
+Poverty rates: GDP doesn’t show how many people are living in poverty.  
+ -->
+```
+:::
+
+For at least three of your dashboard indicators:
+
+1.  Produce a scatter plot comparing the indicator to the income measure across countries in 2020, similar to the Bubbles chart in [GapMinder](https://www.gapminder.org/tools/#$chart-type=bubbles&url=v2).
+2.  Report either:
+    -   A correlation coefficient, or\
+    -   A regression relationship (students who have completed ECON 388 are encouraged to use a regression).
+3.  Interpret the strength (or weakness) of these relationships, your goal is not to prove causality, but to evaluate whether these indicators are empirically related to income and whether they add distinct information.
+
+::: {.callout-note title="Answer" icon="false"}
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code"
+
+
+```
+
+```{=html}
+<!-- Clean Water: The higher the GDP level, the more likely a country is to have access to clean water.
+Air Pollution: For the most part, the lower the GDP level, the higher level of air pollution a country has. As GDP increases, air pollution decreases.
+Literacy rate: not enough information
+Mean years of schooling: note enough information
+Poverty rate: As GDP increases, the poverty rate decreases.
+Most of these relationships are very strong, and there are few outliers. They seem to be related to income, but also add clarifying information. -->
+```
+:::
+
+1.  Finally, write 300–400 words that:
+    -   Explain what your results imply for international welfare measurement
+    -   Discuss one indicator that you believe is especially important even if it is weakly correlated with income.
+
+::: {.callout-note title="Answer" icon="false"}
+```{=html}
+<!-- For each of the indicators I had enough information for, the quality of life increased as GDP also increased. This was true for air pollution (which decreased when GDP increased), life expectancy (which increased with GDP), access to secure internet (which increased with GDP), literacy rates (increased with GDP), and poverty rates (which decreased with GDP). They are all strongly correlated with the amount of income a country receives. This doesn’t necessarily mean that the increase in GDP caused the increase in welfare in other sectors, but it does mean that they all increase together. It is hard to pin down a specific reason why, because these factors often become intertwined with each other. For example, when a country has a higher GDP, its government is more likely to have better institutions to provide better services, leading to an increased wellbeing within society. And the higher education a society has, the more capable its people are of contributing to GDP and other things. 
+I didn’t have enough information to compare this directly with income level, but I believe that literacy rates are an important indicator, whether or not it is correlated with income. I think that a strong indicator of wellbeing in a society is the literacy rates. This tends to decrease when more of the population must work at poor, low-paying jobs. If there are other problems such as violence, little access to clean water, etc. then people will focus on those rather than going to school. On the other hand, when a country and its economy thrive, more people can get an education. Furthermore, a higher literacy rate allows more people the opportunity to contribute more to the wellbeing of society, filling roles and using their increased capacities to innovate, solve problems, and contribute to the further growth of wellbeing. 
+
+ -->
+```
+:::
+
+### Rubric
+
+| Specification (with learning outcomes) | Meets Expectations | Not Yet |
+|------------------------|------------------------|------------------------|
+| A1. Transaction 1 is original and borderline (LO 2.3) | Transaction is not a textbook example, is economically realistic, and is plausibly confusing for GDP inclusion/categorization. | Transaction is trivial, unrealistic, copied, or not plausibly confusing. |
+| A2. Transaction 2 is original and borderline (LO 2.3) | Second transaction meets the same criteria as A1 and is meaningfully different from Transaction 1. | Second transaction repeats the same idea, is trivial, or not plausibly confusing. |
+| A3. Required content constraint satisfied (LO 2.3) | At least one transaction involves government activity or intangibles (as required). | Neither transaction involves government activity or intangibles. |
+| A4. Multiple-choice stem is well-posed (LO 2.3) | Question stem is clear, includes all needed information, and has one unambiguous target concept (C/I/G/NX vs not-in-GDP, or inclusion logic). | Stem is ambiguous, missing key information, or tests multiple concepts at once without clarity. |
+| A5. Answer choices are well-designed (LO 2.3) | Four options (A–D), exactly one correct; distractors are plausible and correspond to common GDP misconceptions. | Wrong number of options, multiple correct answers, or distractors are implausible/obviously wrong. |
+| A6. Correct answer justification (LO 2.3) | Explanation uses correct GDP logic (final vs intermediate, transfers, production boundary, classification) and directly ties to the stem. | Explanation is definition-only, unrelated to the stem, or uses incorrect GDP logic. |
+| A7. Distractor diagnostics (LO 2.3) | Each incorrect option is explicitly diagnosed: why a student might choose it and why it is wrong. | Missing explanations for distractors or explanations are vague/incorrect. |
+| B1. Correct component coverage (LO 2.3) | Uses nominal GDP and all required expenditure components: C, I, G, X, M. | One or more components missing or replaced with a non-equivalent series. |
+| B2. Shares computed as percentages of GDP (LO 2.3) | Expenditure shares are correctly computed and reported as percentages of nominal GDP (including sign logic for NX if used). | Shares are not percentages, miscomputed, or inconsistent with national accounts arithmetic. |
+| B3. Table requirement met (LO 2.3) | Table shows the most recent five quarterly observations of all computed shares. | Table missing, wrong frequency, wrong number of observations, or incomplete columns. |
+| B4. Figure requirement met (LO 2.3) | Figure shows the evolution of the shares from 1960 to present, is readable, and identifies series plotted. | Figure missing, wrong time span, unreadable, or unclear what is plotted. |
+| B5. Long-run change identified (LO 2.3) | Interpretation clearly identifies at least one meaningful long-run composition change and cites what changed (which share, direction, approximate period). | Interpretation is vague (“things changed”) or does not identify a specific long-run change. |
+| B6. Economic explanation provided (LO 2.3) | Provides at least one plausible historical/structural explanation (policy regime, structural change, globalization, crises, demographics, etc.) tied to the observed pattern. | Explanation is missing, generic, or not connected to the observed pattern. |
+| B7. Limitation stated (LO 2.3) | States one real limitation of interpreting shares mechanically (measurement, reclassification, definition changes, composition, price effects, etc.). | No limitation provided or limitation is superficial/incorrect. |
+| C1. Dashboard size and measurability (LO 2.4.3) | Dashboard includes 5–7 indicators; each is measurable in WDI (via FRED or World Bank) and clearly named. | Too few/many indicators, or one or more indicators not measurable / not clearly identified. |
+| C2. Indicator definitions are operational (LO 2.4.3) | Each indicator has a precise definition (what is measured, units, and what “higher/lower” means). | Indicators are slogans or lack operational definitions. |
+| C3. Podcast motivation requirement met (LO 2.4.3) | At least two indicators are explicitly motivated by the podcast with a clear connection (include approximate timestamp or transcript reference). | Fewer than two indicators tied to the podcast or connections are vague. |
+| C4. “Why GDP misses it” explained for each indicator (LO 2.4.3, 2.1) | For each indicator, explanation accurately states what GDP does not capture (conceptual/measurement reason) and why the indicator adds information. | Explanations are missing, generic, or conceptually incorrect. |
+| C5. Reference income measure used consistently (LO 2.4.3) | Uses Real GDP PPP (or the stated reference measure) consistently across empirical checks; year and country coverage are coherent. | Uses inconsistent income measures, mixed years, or unclear sample construction. |
+| C6. Empirical requirement met: plots (LO 2.4.3) | Produces scatter plots for at least three indicators vs income across countries in 2020, presented clearly (GapMinder-style acceptable). | Fewer than three plots, wrong year, or plots unclear/mislabeled. |
+| C7. Empirical requirement met: statistic (LO 2.4.3) | Reports correlation coefficient or regression output for each of the three indicators and matches the statistic to the plotted data. | Missing statistics, mismatch between plots and statistics, or incorrect reporting. |
+| C8. Interpretation avoids causal overclaiming (LO 2.4.3) | Interprets strength/weakness as association; does not claim causality; comments on nonlinearity/outliers when relevant. | Makes causal claims without justification or provides no interpretation. |
+| C9. Distinct-information judgment (LO 2.4.3) | Discusses whether indicators add distinct information beyond income (e.g., strong vs weak correlation, what weak correlation might imply). | No discussion of distinct information; only restates correlation values. |
+| C10. Measurement/data caveat included (LO 2.4.3) | Notes at least one caveat (missingness, comparability, definitions, measurement error, sample selection, outliers). | No caveat provided. |
+| C11. Final synthesis meets requirements (LO 2.4.3, 2.1) | 300–400 words: explains implications for international welfare measurement and defends one “priority” indicator even if weakly correlated, with measurement-based rationale. | Missing synthesis, wrong length, or fails to connect evidence to implications and priority choice. |
+| Presentation and auditability (supports all outcomes) | Outputs are labeled and readable; series/indicator names or codes are stated; a grader can reproduce/verify what was done. | Outputs are hard to interpret, unlabeled, or data choices are not identifiable. |
