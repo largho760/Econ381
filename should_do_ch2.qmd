@@ -183,12 +183,11 @@ plt.show()
 ```
 
 ```{=html}
-<!--The components’ percentages of GDP have stayed relatively constant over time. Consumption, exports, and imports have all gradually increased since about 1980, whereas government spending has gradually decreased. Most of these changes have been very gradual, although investment seems to have experienced the most vicissitudes. Willingness to invest generally is dependent on future expectations, rather than income. Such expectations fluctuate more, while income generally remains relatively steady, so this makes sense.
+The components’ percentages of GDP have stayed relatively constant over time. Consumption, exports, and imports have all gradually increased since about 1980, whereas government spending has gradually decreased. Most of these changes have been very gradual, although investment seems to have experienced the most vicissitudes. Willingness to invest generally is dependent on future expectations, rather than income. Such expectations fluctuate more, while income generally remains relatively steady, so this makes sense.
 During 2020, everything besides government spending decreased sharply. This was due to the COVID-19 pandemic, which shut down many businesses and slowed the economy. Consumption and trade plunged. However, also during this time, the government started spending much more to help people out who were struggling due to the slowed economy.
 A similar pattern can be found around 2008, during the financial crash experienced that year.
  The US economy has grown significantly during this time period, and many people have become much richer. This leads to more spending, raising the percentage of GDP counted from consumption. In the beginning of the graph (1960), exports exceeded imports, but that has changed since around 1980. During this time, globalization started expanding, smaller countries began gaining more independence, and many industries moved into these countries where they could produce goods at a low cost. Because of this, the US started importing more than it exported. 
 However, one limitation of interpreting expenditure share mechanically is that it doesn’t take into account differences in changing price levels. Prices on goods counted under consumption could rise faster than other price levels, or the price of foreign products could change significantly compared to the other shares. 
- -->
 ```
 :::
 
@@ -205,23 +204,27 @@ Requirements:
 3.  For each indicator, explain why GDP alone fails to capture that dimension of wellbeing.
 
 ::: {.callout-note title="Answer" icon="false"}
-<!-- ```{python}
+```{python}
 #| code-fold: true
 #| code-summary: "Show the code"
 
 
-``` -->
+```
 
-![Life expectancy](./images/ch2/LifeExpectancy.png)
+![Gini Index](https://github.com/largho760/Econ381/blob/main/images/ch2/Gini_Index.png?raw=true)
+![Air Pollution](https://github.com/largho760/Econ381/blob/main/images/ch2/LifeExpectancy.png?raw=true)
+![Literacy Rate Over Time](https://github.com/largho760/Econ381/blob/main/images/ch2/Literacy_Rate_Over_Time.png?raw=true)
+![Life Expectancy at Birth](https://github.com/largho760/Econ381/blob/main/images/ch2/Picture1_2.png?raw=true)
+![Poverty](https://github.com/largho760/Econ381/blob/main/images/ch2/Poverty_Headcount.png?raw=true)
+![Secure Interne Servers](https://github.com/largho760/Econ381/blob/main/images/ch2/Secure_Internet_Servers.png?raw=true)
 
 ```{=html}
-<!-- Air pollution levels: GDP does not calculate anything about natural environmental factors. Air pollution can be extremely detrimental and dangerous to society, yet is not counted in GDP.
+Air pollution levels: GDP does not calculate anything about natural environmental factors. Air pollution can be extremely detrimental and dangerous to society, yet is not counted in GDP.
 Life expectancy at birth: GDP does not reflect on how long people live.
 Gini Index: GDP shows an overall amount of money, and GDP per capita shows the average amount of money per person, but neither of these demonstrate wealth distribution. 
 Secure Internet servers: Access to the internet could be a way of measuring the advancement of a country, but is not included in GDP calculations.
 Literacy Rates: GDP does not include anything about education or literacy rates.
-Poverty rates: GDP doesn’t show how many people are living in poverty.  
- -->
+Poverty rates: GDP doesn’t show how many people are living in poverty.
 ```
 :::
 
@@ -241,13 +244,15 @@ For at least three of your dashboard indicators:
 
 ```
 
+![Scatterplots](https://github.com/largho760/Econ381/blob/main/images/ch2/Welfare_Indicators_GDP.png?raw=true)
+
 ```{=html}
-<!-- Clean Water: The higher the GDP level, the more likely a country is to have access to clean water.
+Clean Water: The higher the GDP level, the more likely a country is to have access to clean water.
 Air Pollution: For the most part, the lower the GDP level, the higher level of air pollution a country has. As GDP increases, air pollution decreases.
 Literacy rate: not enough information
 Mean years of schooling: note enough information
 Poverty rate: As GDP increases, the poverty rate decreases.
-Most of these relationships are very strong, and there are few outliers. They seem to be related to income, but also add clarifying information. -->
+Most of these relationships are very strong, and there are few outliers. They seem to be related to income, but also add clarifying information.
 ```
 :::
 
@@ -257,10 +262,8 @@ Most of these relationships are very strong, and there are few outliers. They se
 
 ::: {.callout-note title="Answer" icon="false"}
 ```{=html}
-<!-- For each of the indicators I had enough information for, the quality of life increased as GDP also increased. This was true for air pollution (which decreased when GDP increased), life expectancy (which increased with GDP), access to secure internet (which increased with GDP), literacy rates (increased with GDP), and poverty rates (which decreased with GDP). They are all strongly correlated with the amount of income a country receives. This doesn’t necessarily mean that the increase in GDP caused the increase in welfare in other sectors, but it does mean that they all increase together. It is hard to pin down a specific reason why, because these factors often become intertwined with each other. For example, when a country has a higher GDP, its government is more likely to have better institutions to provide better services, leading to an increased wellbeing within society. And the higher education a society has, the more capable its people are of contributing to GDP and other things. 
+For each of the indicators I had enough information for, the quality of life increased as GDP also increased. This was true for air pollution (which decreased when GDP increased), life expectancy (which increased with GDP), access to secure internet (which increased with GDP), literacy rates (increased with GDP), and poverty rates (which decreased with GDP). They are all strongly correlated with the amount of income a country receives. This doesn’t necessarily mean that the increase in GDP caused the increase in welfare in other sectors, but it does mean that they all increase together. It is hard to pin down a specific reason why, because these factors often become intertwined with each other. For example, when a country has a higher GDP, its government is more likely to have better institutions to provide better services, leading to an increased wellbeing within society. And the higher education a society has, the more capable its people are of contributing to GDP and other things. 
 I didn’t have enough information to compare this directly with income level, but I believe that literacy rates are an important indicator, whether or not it is correlated with income. I think that a strong indicator of wellbeing in a society is the literacy rates. This tends to decrease when more of the population must work at poor, low-paying jobs. If there are other problems such as violence, little access to clean water, etc. then people will focus on those rather than going to school. On the other hand, when a country and its economy thrive, more people can get an education. Furthermore, a higher literacy rate allows more people the opportunity to contribute more to the wellbeing of society, filling roles and using their increased capacities to innovate, solve problems, and contribute to the further growth of wellbeing. 
-
- -->
 ```
 :::
 

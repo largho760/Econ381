@@ -3,3 +3,5 @@
 _site
 outputs
 .venv
+/.quarto/
+**/*.quarto_ipynb
